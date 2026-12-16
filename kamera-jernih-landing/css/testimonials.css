@@ -1,0 +1,71 @@
+/* ==================== TESTIMONI ==================== */
+
+.testimonials {
+  background: var(--bg-light-top);
+}
+
+.testimonial-slider {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 24px;
+  scrollbar-width: none;
+}
+
+.testimonial-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.testimonial-card {
+  flex: 0 0 auto;
+  width: min(340px, 100%);
+  background: var(--surface-glass);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+  backdrop-filter: blur(12px);
+}
+
+body.dark .testimonial-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-glass-dark);
+}
+
+.testimonial-stars {
+  color: var(--brand-red);
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.testimonial-card p {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.testimonial-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff2d55, #7c3aed);
+}
+
+.testimonial-author div {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.testimonial-author div span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  display: block;
+}

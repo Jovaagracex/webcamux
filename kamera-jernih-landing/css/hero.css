@@ -1,0 +1,155 @@
+/* ==================== HERO (Mobile-First) ==================== */
+
+.hero {
+  position: relative;
+  min-height: 100dvh;
+  min-height: 100svh;
+  min-height: 100lvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 56px;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  max-width: 800px;
+  padding: 0 20px;
+  animation: fadeInUp 0.8s var(--transition) both;
+}
+
+.hero-logo {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.hero-wordmark {
+  width: clamp(220px, 60vw, 320px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 24px rgba(255, 45, 85, 0.25));
+}
+
+.hero-lens {
+  transition: fill 0.2s;
+}
+.hero-lens-cross {
+  transition: stroke 0.2s;
+}
+.hero-wordmark:hover .hero-lens { fill: #7c3aed; }
+.hero-wordmark:hover .hero-lens-cross { stroke: #7c3aed; }
+
+.hero-tagline {
+  font-size: clamp(16px, 4vw, 20px);
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(12px, 3vw, 18px) clamp(24px, 6vw, 40px);
+  background: var(--brand-red);
+  color: #fff;
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 800;
+  border-radius: 50px;
+  box-shadow: var(--shadow-glow);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s var(--transition) 0.2s both;
+  opacity: 0;
+  touch-action: manipulation;
+}
+
+.btn-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+.btn-cta:hover::before { transform: translateX(100%); }
+.btn-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 50px rgba(255, 45, 85, 0.55);
+  background: var(--brand-red-dark);
+}
+.btn-cta:active { transform: scale(0.96); }
+.btn-cta svg { width: 20px; height: 20px; }
+
+.hero-note {
+  font-size: clamp(12px, 3vw, 14px);
+  color: var(--text-muted);
+  margin-top: 16px;
+  font-weight: 400;
+  animation: fadeInUp 0.8s var(--transition) 0.4s both;
+  opacity: 0;
+}
+
+.hero-indicator {
+  position: absolute;
+  bottom: clamp(20px, 5vh, 30px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(11px, 3vw, 13px);
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  z-index: 10;
+  animation: bounce 2s infinite;
+}
+
+/* Polaroid: hanya desktop, sembunyi di HP */
+.polaroid-group {
+  position: absolute;
+  top: 50%;
+  width: 45%;
+  height: auto;
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.polaroid-group.polaroid-left { left: 4%; transform: translateY(-50%); }
+.polaroid-group.polaroid-right { right: 4%; transform: translateY(-50%); }
+
+@media (min-width: 900px) {
+  .polaroid-group { display: flex; }
+}
+
+@media (max-width: 480px) {
+  .btn-cta { padding: 14px 28px; font-size: 16px; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}

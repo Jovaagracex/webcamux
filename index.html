@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Kamera Pro — Foto &amp; Video Jernih</title>
+<link rel="manifest" href="data:application/manifest+json,eyJuYW1lIjoiS2FtZXJhIFBybyIsInNob3J0X25hbWUiOiJLYW1lcmFQcm8iLCJzdGFydF91cmwiOiIvIiwiaWNvbnMiOlt7InNjciI6IjE5Mi0xOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIiwiYnVja2VncyI6W1syNDAsMjQwLDI0MCwxXX1dLHsidHlwZSI6ImltYWdlL3BuZyIsInNpemVzIjpbbDI0MCwyNDBdXX1dLCJkaXNwbGF5IjoiZGFuZ2FuIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwZjBjMjkiLCJ0aGVtZV9jb2xvciI6IiM2MzY2ZjEyIiwic3RhcnRfdXJsIjoiLyIsInNjcmVlblNob3RzIjpbXX0=">
+<style>
+:root{
+  --bg:#0f0c29;
+  --grad:linear-gradient(135deg,#0f0c29 0%,#302b63 35%,#6366f1 65%,#a855f7 100%);
+  --surface:rgba(255,255,255,0.07);
+  --surfaceStrong:rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.16);
+  --text:#f8fafc;
+  --textMuted:#cbd5e1;
+  --accent:#22d3ee;
+  --accent2:#f472b6;
+  --danger:#ef4444;
+  --success:#22c55e;
+  --warn:#f59e0b;
+  --shadow:0 10px 40px -10px rgba(0,0,0,0.5);
+  --radius:16px;
+  --radiusSm:10px;
+  --transition:0.35s cubic-bezier(0.4,0,0.2,1);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  background:var(--grad);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+body.light{ --bg:#f8fafc; --grad:linear-gradient(135deg,#f1f5f9 0%,#e2e8f0 40%,#cbd5e1 100%); --surface:rgba(255,255,255,0.7); --surfaceStrong:rgba(255,255,255,0.9); --border:rgba(15,23,42,0.14); --text:#0f172a; --textMuted:#475569; shadow:none; }
+body.light .camera-glow{ box-shadow:none; }
+
+/* Utilities */
+.sr-only{ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0; }
+.hidden{ display:none!important; }
+.visually-hidden{ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; padding:10px 18px; border-radius:999px; border:none;
+  font-weight:600; font-size:14px; color:var(--text);
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; transition:transform .15s,box-shadow .2s,background .2s;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+.btn svg{ width:18px;height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.btn:hover{ transform:translateY(-1px) scale(1.03); background:var(--surfaceStrong); border-color:rgba(255,255,255,0.28); }
+.btn:active{ transform:scale(0.96); }
+.btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.btn.primary{ background:var(--accent); color:#001a1f; box-shadow:0 0 0 rgba(34,211,238,0); }
+.btn.primary:hover{ background:#67e8f9; box-shadow:0 0 24px rgba(34,211,238,0.45); }
+.btn.danger{ background:var(--danger); color:#fff; }
+.btn.ghost{ background:transparent; }
+.btn.compact{ padding:6px 12px; font-size:13px; }
+
+/* Ripple */
+.btn{ position:relative; overflow:hidden; }
+.btn::after{
+  content:""; position:absolute; top:50%; left:50%; width:0;height:0;
+  background:rgba(255,255,255,0.35); border-radius:50%; transform:translate(-50%,-50%);
+  transition:width .4s ease-out,height .4s ease-out,opacity .4s ease-out; opacity:0;
+}
+.btn:active::after{ width:200%; height:200%; opacity:1; transition:width 0s,height 0s,opacity 0.6s ease-out; }
+
+/* Layout shells */
+#app{ display:flex; flex-direction:column; height:100vh; width:100vw; position:relative; }
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:64px; z-index:60;
+  display:flex; align-items:center; justify-content:space-between; padding:0 18px;
+  background:rgba(15,12,28,0.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border); gap:12px;
+}
+body.light .topbar{ background:rgba(255,255,255,0.65); border-bottom:1px solid var(--border); }
+.topbar .brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:-0.5px; }
+.topbar .brand svg{ width:24px;height:24px; fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+body.light .brand svg{ stroke:var(--text); }
+.topbar .chip{ display:flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px solid var(--border); font-size:12.5px; color:var(--textMuted); font-weight:600; }
+.topbar .chip b{ color:var(--text); margin-left:4px; }
+
+/* Main stage */
+.stage{
+  position:relative; flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center;
+  padding-top:64px; padding-bottom:100px; overflow:hidden;
+}
+.camera-wrap{
+  position:relative; width:min(760px,92vw); height:min(560px,70vh);
+  border-radius:var(--radius); overflow:hidden; border:1px solid var(--border);
+  background:#000; box-shadow:var(--shadow);
+}
+.camera-glow{
+  position:absolute; inset:-18px; border-radius:calc(var(--radius)+18px);
+  background:conic-gradient(from 0deg,transparent,#22d3ee88,#f472b688,#818cf888,transparent);
+  filter:blur(20px); opacity:0; transition:opacity .5s,transform .6s; pointer-events:none; z-index:-1;
+}
+.camera-wrap.loading .camera-glow{ opacity:0.5; }
+.camera-wrap.effect-active .camera-glow{ opacity:0.85; }
+.video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+canvas#preview{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:-webkit-optimize-contrast; }
+.overlay{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  pointer-events:none; z-index:10; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.55);
+}
+.timer-big{
+  font-size:150px; font-weight:900; line-height:1; opacity:0; transform:scale(0.6);
+  transition:opacity .2s,transform .2s; letter-spacing:-8px; filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));
+}
+.timer-big.show{ opacity:1; transform:scale(1); }
+.flash{
+  position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:30;
+  transition:opacity .12s ease-out;
+}
+.flash.active{ opacity:1; }
+
+.capture-fab{
+  position:fixed; left:50%; bottom:30px; transform:translateX(-50%);
+  width:82px;height:82px; border-radius:50%; border:6px solid rgba(255,255,255,0.5);
+  background:#fff; color:#111; font-weight:900; font-size:20px; cursor:pointer;
+  box-shadow:0 14px 30px rgba(0,0,0,0.45); z-index:55; transition:transform .15s,box-shadow .2s,border-color .2s;
+  display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+}
+.capture-fab svg{ width:30px;height:30px; fill:none; stroke:#111; stroke-width:2.6; stroke-linecap:round; }
+.capture-fab:hover{ transform:translateX(-50%) scale(1.06); border-color:#fff; box-shadow:0 18px 40px rgba(0,0,0,0.5),0 0 28px rgba(255,255,255,0.35); }
+.capture-fab:active{ transform:translateX(-50%) scale(0.93); }
+.capture-fab.rec{ background:var(--danger); color:#fff; border:6px solid rgba(255,255,255,0.55); animation:pulseRec 1.2s infinite; }
+.capture-fab.rec svg{ stroke:#fff; }
+.capture-fab.rec::before{ content:""; position:absolute; inset:0; border-radius:50%; border:1px solid rgba(255,255,255,0.35); }
+@keyframes pulseRec{ 0%,100%{ box-shadow:0 0 0 0 rgba(239,68,68,0.55); } 50%{ box-shadow:0 0 0 14px rgba(239,68,68,0.18); } }
+
+.rec-indicator{
+  position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:25;
+  display:flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(239,68,68,0.9); color:#fff; font-weight:800; font-size:12px; letter-spacing:1px;
+  box-shadow:0 0 18px rgba(239,68,68,0.55);
+}
+.rec-indicator .dot{ width:8px;height:8px; border-radius:50%; background:#fff; animation:blink 1s infinite; }
+@keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+
+/* Panels */
+.panel{
+  position:fixed; top:64px; bottom:0; width:340px; border-radius:0 0 var(--radius) var(--radius);
+  background:var(--surface); border:1px solid var(--border); border-left:none;
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  display:flex; flex-direction:column; z-index:40; transform:translateX(100%); transition:transform .45s cubic-bezier(.22,1,.36,1);
+  box-shadow:var(--shadow); overflow:hidden;
+}
+.panel.open{ transform:translateX(0); }
+.panel-left{ left:0; border-left:1px solid var(--border); border-right:none; border-radius:0 var(--radius) var(--radius) 0; transform:translateX(-100%); }
+.panel-left.open{ transform:translateX(0); }
+.panel-header{
+  padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.25);
+}
+.panel-header h3{ font-size:15px; font-weight:800; letter-spacing:-0.4px; }
+.panel-body{ flex:1; overflow:auto; padding:12px 14px 10px; }
+.section{ margin-bottom:14px; }
+.section-label{ font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--textMuted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+
+/* Grid of effect thumbnails */
+.effects-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.effect-item{
+  position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--border);
+  background:#000; aspect-ratio:1; cursor:pointer; transition:transform .18s,border-color .2s,box-shadow .2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.effect-item:hover{ transform:translateY(-2px); border-color:rgba(255,255,255,0.35); }
+.effect-item.active{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,211,238,0.25); }
+.effect-item canvas{ width:100%; height:100%; object-fit:cover; }
+.effect-item .badge{
+  position:absolute; bottom:6px; left:6px; right:6px; border-radius:6px; padding:3px 6px;
+  background:rgba(0,0,0,0.65); backdrop-filter:blur(4px); color:#fff; font-size:10px; font-weight:800; text-align:center; pointer-events:none;
+}
+.effect-item .ring{
+  position:absolute; inset:0; border-radius:10px; border:2px solid transparent; pointer-events:none; transition:all .2s;
+}
+.effect-item.active .ring{ border-color:var(--accent); box-shadow:0 0 14px rgba(34,211,238,0.55); }
+
+/* Sliders */
+.range-wrap{ display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.range-head{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--textMuted); }
+.range-head .val{ color:var(--accent); font-variant-numeric:tabular-nums; }
+input[type=range]{ width:100%; -webkit-appearance:none; height:6px; background:rgba(255,255,255,0.12); border-radius:3px; outline:none; cursor:pointer; accent-color:var(--accent); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:16px;height:16px; border-radius:50%; background:var(--accent); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.35); }
+
+/* Toggle */
+.toggle{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; margin-bottom:10px; cursor:pointer; user-select:none; }
+.toggle input{ display:none; }
+.track{ width:44px;height:24px; border-radius:999px; background:rgba(255,255,255,0.16); border:1px solid var(--border); position:relative; transition:background .25s; }
+.knob{ width:18px;height:18px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transition:transform .28s cubic-bezier(.3,1.5,.7,1); box-shadow:0 1px 3px rgba(0,0,0,0.3); }
+input:checked + .track{ background:var(--accent); border-color:var(--accent); }
+input:checked + .track .knob{ transform:translateX(20px); }
+
+select, input[type=text]{
+  width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.25); color:var(--text); font-size:13.5px; margin-bottom:8px;
+}
+body.light select,body.light input[type=text]{ background:#fff; color:var(--text); border-color:var(--border); }
+
+/* Modes */
+.mode-chip{ display:flex; gap:8px; flex-wrap:wrap; }
+.mode-btn{
+  flex:1 1 0; min-width:70px; padding:9px 10px; border-radius:10px; border:1px solid var(--border);
+  background:rgba(255,255,255,0.07); color:var(--textMuted); font-size:12.5px; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.mode-btn.active{ background:var(--accent); color:#001a1f; border-color:var(--accent); box-shadow:0 0 18px rgba(34,211,238,0.4); }
+
+/* Sticker layer */
+.sticker{
+  position:absolute; background:#fff; border:2px solid rgba(255,255,255,0.9); border-radius:8px; cursor:move; user-select:none; touch-action:none; touch-action:none; touch-action:none; z-index:20;
+  box-shadow:0 6px 20px rgba(0,0,0,0.35); transition:transform .1s; display:flex; align-items:center; justify-content:center; font-size:32px; line-height:1;
+}
+.sticker .handle{ position:absolute; right:-6px; bottom:-6px; width:14px;height:14px; background:var(--accent); border:2px solid #fff; border-radius:50%; cursor:nwse-resize; z-index:2; }
+.sticker.rotate-handle{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:12px;height:12px; background:#fff; border:2px solid var(--accent); border-radius:50%; cursor:grab; z-index:2; }
+
+/* Gallery */
+.gallery-panel{ top:64px; bottom:0; right:0; width:340px; border-left:1px solid var(--border); transform:translateX(100%); border-radius:0 0 var(--radius) var(--radius); }
+.gallery-panel.open{ transform:translateX(0); }
+.gallery-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.gallery-thumb{
+  position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; border:1px solid var(--border); cursor:pointer; background:#000;
+}
+.gallery-thumb img{ width:100%;height:100%; object-fit:cover; display:block; opacity:0.92; transition:transform .3s; }
+.gallery-thumb:hover img{ transform:scale(1.05); }
+.gallery-thumb .cap{ position:absolute; bottom:6px; left:6px; right:6px; background:rgba(0,0,0,0.55); color:#fff; font-size:10px; padding:2px 6px; border-radius:6px; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gallery-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--textMuted); font-size:13px; gap:6px; }
+
+/* Lightbox */
+.lightbox{
+  position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .35s;
+}
+.lightbox.open{ opacity:1; pointer-events:auto; }
+.lightbox .img-wrap{ position:relative; max-width:92vw; max-height:78vh; display:flex; align-items:center; justify-content:center; }
+.lightbox img{ max-width:100%; max-height:78vh; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.7); }
+.lightbox .actions{
+  margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+}
+.lightbox .close{ position:absolute; top:20px; right:24px; z-index:105; width:40px;height:40px; border-radius:50%; background:rgba(0,0,0,0.55); border:none; color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+/* Toasts */
+#toast{ position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(120px); z-index:110;
+  padding:12px 18px; border-radius:12px; background:rgba(15,23,42,0.9); color:#fff; border:1px solid var(--border);
+  box-shadow:var(--shadow); font-size:13.5px; font-weight:600; transition:transform .35s cubic-bezier(.22,1,.36,1); backdrop-filter:blur(10px);
+  display:flex; align-items:center; gap:10px; }
+#toast.show{ transform:translateX(-50%) translateY(0); }
+#toast.success{ border-color:var(--success); }
+#toast.error{ border-color:var(--danger); }
+
+/* Loader */
+.loader{ position:fixed; inset:0; background:var(--grad); z-index:200; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; gap:14px; font-weight:700; }
+.loader .ring{ width:48px;height:48px; border:4px solid rgba(255,255,255,0.2); border-top-color:#fff; border-radius:50%; animation:spin 1s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* Responsive: mobile */
+@media (max-width:768px){
+  .topbar{ height:56px; padding:0 12px; }
+  .stage{ padding-top:56px; padding-bottom:100px; }
+  .camera-wrap{ width:100vw; height:100vh; border-radius:0; margin-top:0; }
+  .camera-wrap{ border:none; box-shadow:none; }
+  canvas#preview{ image-rendering:pixelated; }
+  .panel{ bottom:0; top:auto; height:62vh; width:100vw; left:0; border-radius:var(--radius) var(--radius) 0 0; transform:translateY(100%); border:none; border-top:1px solid var(--border); }
+  .panel.open{ transform:translateY(0); }
+  .panel-left{ transform:translateY(100%); }
+  .gallery-panel{ width:100vw; height:55vh; border-radius:var(--radius) var(--radius) 0 0; transform:translateY(100%); border:none; border-top:1px solid var(--border); }
+  .gallery-panel.open{ transform:translateY(0); }
+  .panel-header{ border-radius:var(--radius) var(--radius) 0 0; }
+  .capture-fab{ bottom:20px; width:72px;height:72px; border-width:5px; font-size:18px; }
+  .rec-indicator{ top:10px; }
+  .effects-grid{ grid-template-columns:repeat(4,1fr); gap:6px; }
+  .effect-item .badge{ font-size:9px; }
+  .timer-big{ font-size:100px; letter-spacing:-6px; }
+  .topbar .chip{ font-size:11.5px; padding:5px 10px; }
+}
+@media (max-width:480px){ .timer-big{ font-size:80px; letter-spacing:-4px; } }
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:0.01ms!important; animation-iteration-count:1!important; transition-duration:0.01ms!important; scroll-behavior:auto!important; }
+  .capture-fab.rec{ animation:none; }
+}
+</style>
+</head>
+<body>
+<div id="loader" class="loader">
+  <div class="ring"></div>
+  <div>Mengaktifkan kamera…</div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Kamera Pro
+    </div>
+    <div class="chip" id="chipCam">Kamera: <b id="camLabel">—</b></div>
+    <div class="chip" id="chipRes">Resolusi: <b id="resLabel">—</b> | <b id="fpsLabel">—</b> FPS</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ghost compact" id="btnTheme" aria-label="Ganti tema gelap/terang" title="Ganti tema"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-9 9 9 9 0 009 9 9 9 0 009-9 6 6 0 00-9-9z"/></svg></button>
+      <button class="btn ghost compact" id="btnFullscreen" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg></button>
+      <button class="btn danger compact" id="btnStopCam" aria-label="Matikan kamera" title="Matikan kamera"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-9-9 9 9 0 009 9z"/><path d="M9 10h1.8M12 10h1.8"/></svg></button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="camera-wrap" id="cameraWrap">
+      <div class="camera-glow" id="cameraGlow"></div>
+      <video class="video" id="video" playsinline muted autoplay></video>
+      <canvas id="preview"></canvas>
+      <div class="rec-indicator hidden" id="recInd"><div class="dot"></div>REC</div>
+      <div class="overlay">
+        <div class="timer-big hidden" id="timerBig">3</div>
+      </div>
+      <div class="flash" id="flash"></div>
+      <div class="sticker-layer" id="stickerLayer"></div>
+    </div>
+
+    <button class="capture-fab" id="captureFab" aria-label="Ambil foto" title="Ambil foto">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M21 12a9 9 0 11-9-9 9 9 0 009 9z"/></svg>
+    </button>
+  </div>
+
+  <!-- Left controls panel -->
+  <div class="panel panel-left" id="panelControls">
+    <div class="panel-header">
+      <h3>Pengaturan</h3>
+      <button class="btn ghost compact" id="closePanel" aria-label="Tutup pengaturan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="section">
+        <div class="section-label">Kamera</div>
+        <label class="select-wrap" style="display:block;width:100;">
+          <select id="camSelect" aria-label="Pilih kamera"></select>
+        </label>
+        <div class="toggle" style="margin-top:8px;">
+          <input type="checkbox" id="mirrorToggle" checked>
+          <span class="track"></span><span class="knob"></span>
+          <span>Cermin (mirror)</span>
+        </div>
+        <button class="btn compact primary" id="btnFlipCam" style="width:100%;margin-top:6px;" aria-label="Balik kamera depan/belakang"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 0L8 12l12 8z"/></svg> Balik kamera</button>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Mode tangkap</div>
+        <div class="mode-chip">
+          <button class="mode-btn active" id="modePhoto" data-mode="photo" aria-label="Mode foto">Foto</button>
+          <button class="mode-btn" id="modeBurst" data-mode="burst" aria-label="Mode burst">Burst 4×</button>
+          <button class="mode-btn" id="modeCollage" data-mode="collage" aria-label="Mode kolase 2x2">Kolase</button>
+          <button class="mode-btn" id="modeVideo" data-mode="video" aria-label="Mode video">Video</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Timer</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn compact" id="tOff" data-sec="0" aria-label="Timer mati">Off</button>
+          <button class="btn compact" id="t3" data-sec="3" aria-label="Timer 3 detik">3s</button>
+          <button class="btn compact" id="t5" data-sec="5" aria-label="Timer 5 detik">5s</button>
+          <button class="btn compact" id="t10" data-sec="10" aria-label="Timer 10 detik">10s</button>
+        </div>
+        <div class="range-wrap" style="margin-top:8px;">
+          <div class="range-head"><span>Format foto</span><span class="val" id="fmtVal">PNG</span></div>
+          <select id="fmtSelect" aria-label="Format foto"><option value="image/png">PNG (kualitas penuh)</option><option value="image/jpeg">JPG (0.95)</option><option value="image/webp">WebP</option></select>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Efek &amp; penyesuaian</div>
+        <button class="btn ghost compact" id="btnOpenEffects" style="width:100%;text-align:left;" aria-label="Buka panel efek"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M12 1a11 11 0 100 22 11 11 0 000-22z"/><path d="M12 5v14M5 12h14"/></svg> Efek</button>
+        <button class="btn ghost compact" id="btnOpenAdjust" style="width:100%;text-align:left;margin-top:6px;" aria-label="Buka panel penyesuaian"><svg viewBox="0 0 24 24"><path d="M12 2V20M4.93 4.93l14.14 14.14M20 12.93l-14.14-14.14"/></svg> Penyesuaian</button>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Stiker, frame &amp; teks</div>
+        <button class="btn ghost compact" id="btnOpenDecor" style="width:100%;text-align:left;" aria-label="Buka panel hiasan"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> Hiasan</button>
+        <div class="toggle" style="margin-top:8px;">
+          <input type="checkbox" id="wmToggle">
+          <span class="track"></span><span class="knob"></span>
+          <span>Watermark</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right gallery panel -->
+  <div class="panel gallery-panel" id="panelGallery">
+    <div class="panel-header">
+      <h3>Galeri</h3>
+      <button class="btn ghost compact" id="closeGallery" aria-label="Tutup galeri"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button>
+    </div>
+    <div class="panel-body" id="galleryBody">
+      <div class="section" style="margin-bottom:10px;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn compact primary" id="btnDlAll" aria-label="Unduh semua (ZIP)">Unduh semua</button>
+          <button class="btn compact danger" id="btnClearAll" aria-label="Hapus semua">Hapus semua</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-empty hidden" id="galleryEmpty">Belum ada foto. Ambil foto pertama!</div>
+    </div>
+  </div>
+
+  <!-- Effects panel (bottom sheet on mobile) -->
+  <div class="panel" id="panelEffects" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Efek real-time</h3><button class="btn ghost compact" id="closeEffects" aria-label="Tutup efek"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Pilih efek</div>
+        <div class="effects-grid" id="effectsGrid"></div>
+        <div class="range-wrap" style="margin-top:12px;">
+          <div class="range-head"><span>Intensitas efek</span><span class="val" id="effIntVal">100%</span></div>
+          <input type="range" id="effIntensity" min="0" max="100" value="100">
+        </div>
+        <button class="btn compact" id="btnResetEff" style="width:100%;margin-top:10px;">Reset semua efek</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust panel -->
+  <div class="panel" id="panelAdjust" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(-50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Penyesuaian</h3><button class="btn ghost compact" id="closeAdjust" aria-label="Tutup penyesuaian"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Kontrol warna</div>
+        <div class="range-wrap"><div class="range-head"><span>Kecerahan</span><span class="val" id="vBright">100%</span></div><input type="range" id="sBright" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Kontras</span><span class="val" id="vCont">100%</span></div><input type="range" id="sCont" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Saturasi</span><span class="val" id="vSat">100%</span></div><input type="range" id="sSat" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Hue</span><span class="val" id="vHue">0°</span></div><input type="range" id="sHue" min="0" max="360" value="0"></div>
+        <div class="range-wrap"><div class="range-head"><span>Blur</span><span class="val" id="vBlur">0px</span></div><input type="range" id="sBlur" min="0" max="20" value="0"></div>
+        <div class="range-wrap"><div class="range-head"><span>Ketajaman</span><span class="val" id="vSharp">0</span></div><input type="range" id="sSharp" min="0" max="5" step="0.1" value="0"></div>
+      </div>
+      <button class="btn compact" id="btnResetAdj" style="width:100%;margin-top:10px;">Reset penyesuaian</button>
+    </div>
+  </div>
+
+  <!-- Decor panel -->
+  <div class="panel" id="panelDecor" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Hiasan</h3><button class="btn ghost compact" id="closeDecor" aria-label="Tutup hiasan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Bingkai</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="frameGrid"></div>
+      </div>
+      <div class="section" style="margin-top:10px;">
+        <div class="section-label">Stiker emoji</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="emojiGrid"></div>
+        <div class="range-wrap" style="margin-top:8px;">
+          <div class="range-head"><span>Ukuran stiker</span><span class="val" id="stkSizeVal">48px</span></div>
+          <input type="range" id="sStkSize" min="24" max="140" value="48">
+        </div>
+      </div>
+      <div class="section" style="margin-top:10px;">
+        <div class="section-label">Teks</div>
+        <input type="text" id="txtInput" placeholder="Ketik teks…" aria-label="Teks tambahan">
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <select id="txtFont" style="flex:1;"><option>Sans</option><option>Serif</option><option>Mono</option><option>Display</option></select>
+          <input type="color" id="txtColor" value="#ffffff" style="width:36px;padding:0;height:36px;border:none;background:none;cursor:pointer;">
+        </div>
+        <div class="range-wrap" style="margin-top:6px;">
+          <div class="range-head"><span>Ukuran teks</span><span class="val" id="txtSizeVal">32px</span></div>
+          <input type="range" id="sTxtSize" min="16" max="120" value="32">
+        </div>
+        <button class="btn compact primary" id="btnAddTxt" style="width:100%;margin-top:8px;">Tambah teks ke foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="close" id="lbClose" aria-label="Tutup preview">&times;</button>
+    <div class="img-wrap" id="lbWrap"></div>
+    <div class="actions" id="lbActions"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ==================== KAMERA PRO — SINGLE FILE ====================
+   Semua pemrosesan di sisi klien. Tidak ada foto yang diunggah ke server.
+   Bahasa antarmuka: Indonesia.
+==================================================================== */
+
+const dpr = window.devicePixelRatio || 1;
+const $ = (sel)=>document.querySelector(sel);
+const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+
+// ---------- State ----------
+const state = {
+  stream: null,
+  track: null,
+  facing: 'user', // user=depan, environment=belakang
+  deviceId: null,
+  width: 1280, height: 720,
+  fps: 0,
+  _frames:0, _t0: performance.now(),
+  mirror: true,
+  zoom: 1,
+  format: 'image/png',
+  timerSec: 0,
+  mode: 'photo', // photo|burst|collage|video
+  muted: false,
+  effects: [], // stack array {id,params}
+  effectIntensity: 1,
+  adj: {bright:100,cont:100,sat:100,hue:0,blur:0,sharp:0},
+  frameId: null,
+  stickerSize: 48,
+  watermark: false,
+  decor: {frame:'none', stickers:[], texts:[]},
+  recording: false,
+  mediaRecorder: null,
+  recordedChunks: [],
+  isHidden: false,
+  heavyEffect: false,
+  previewScale: 1
+};
+
+// ---------- Effek registry ----------
+// category: 'filter' (CSS filter on ctx) | 'pixel' (getImageData)
+const EFFECTS = [
+  {id:'normal',label:'Normal',cat:'filter',filter:'none'},
+  {id:'bw',label:'Hitam Putih',cat:'filter',filter:'grayscale(100%)'},
+  {id:'sepia',label:'Sepia',cat:'filter',filter:'sepia(100%)'},
+  {id:'invert',label:'Invert',cat:'filter',filter:'invert(100%)'},
+  {id:'vintage',label:'Vintage',cat:'filter',filter:'sepia(40%) contrast(1.15) brightness(1.05) saturate(0.85)'},
+  {id:'cool',label:'Cool',cat:'filter',filter:'hue-rotate(-18deg) saturate(1.15) brightness(1.03)'},
+  {id:'warm',label:'Warm',cat:'filter',filter:'hue-rotate(18deg) saturate(1.1) brightness(1.02)'},
+  {id:'highcontrast',label:'Kontras Tinggi',cat:'filter',filter:'contrast(1.6) brightness(1.05)'},
+  {id:'fade',label:'Pudar',cat:'filter',filter:'brightness(1.1) contrast(0.85) saturate(0.9)'},
+  {id:'dramatic',label:'Dramatis',cat:'filter',filter:'contrast(1.75) saturate(1.35) brightness(0.95)'},
+  {id:'neon',label:'Neon',cat:'filter',filter:'contrast(2) saturate(1.6) invert(0)'},
+  {id:'cyberpunk',label:'Cyberpunk',cat:'filter',filter:'contrast(1.9) saturate(1.5) hue-rotate(20deg) brightness(1.1)'},
+  {id:'pixel',label:'Pixel Art',cat:'pixel'},
+  {id:'glitch',label:'Glitch RGB',cat:'pixel'},
+  {id:'kaleido',label:'Kaleidoskop',cat:'pixel'},
+  {id:'thermal',label:'Thermal',cat:'pixel'},
+  {id:'sketch',label:'Sketsa pensil',cat:'pixel'},
+  {id:'cartoon',label:'Kartun',cat:'pixel'},
+  {id:'mosaic',label:'Mozaik',cat:'pixel'},
+  {id:'dmirror',label:'Cermin ganda',cat:'pixel'},
+  {id:'fisheye',label:'Fisheye',cat:'pixel'},
+  {id:'concave',label:'Cekung',cat:'pixel'},
+  {id:'swirl',label:'Putaran',cat:'pixel'},
+  {id:'ripple',label:'Riak air',cat:'pixel'},
+  {id:'tv',label:'TV jadul',cat:'pixel'},
+  {id:'halftone',label:'Halftone komik',cat:'pixel'}
+];
+
+// ---------- DOM refs ----------
+const els = {
+  video:$('video'), preview:$('preview'), ctx:null,
+  wrap:$('#cameraWrap'), glow:$('#cameraGlow'),
+  chipCam:$('#camLabel'), chipRes:$('#resLabel'), chipFps:$('#fpsLabel'),
+  camSelect:$('#camSelect'), mirrorToggle:$('#mirrorToggle'), flipCam:$('#btnFlipCam'),
+  capture:$('#captureFab'), timerBig:$('#timerBig'), flash:$('#flash'),
+  recInd:$('#recInd'), stopCam:$('#btnStopCam'), themeBtn:$('#btnTheme'), fullscreenBtn:$('#btnFullscreen'),
+  panelControls:$('#panelControls'), closePanel:$('#closePanel'),
+  panelEffects:$('#panelEffects'), closeEffects:$('#closeEffects'), effectsGrid:$('#effectsGrid'),
+  panelAdjust:$('#panelAdjust'), closeAdjust:$('#closeAdjust'),
+  panelDecor:$('#panelDecor'), closeDecor:$('#closeDecor'),
+  panelGallery:$('#panelGallery'), closeGallery:$('#closeGallery'), galleryBody:$('#galleryBody'), galleryGrid:$('#galleryGrid'), galleryEmpty:$('#galleryEmpty'),
+  loader:$('#loader'),
+  modePhoto:$('#modePhoto'), modeBurst:$('#modeBurst'), modeCollage:$('#modeCollage'), modeVideo:$('#modeVideo'),
+  fmtSelect:$('#fmtSelect'), tOff:$('#tOff'), t3:$('#t3'), t5:$('#t5'), t10:$('#t10'),
+  btnOpenEffects:$('#btnOpenEffects'), btnOpenAdjust:$('#btnOpenAdjust'), btnOpenDecor:$('#btnOpenDecor'),
+  wmToggle:$('#wmToggle'), btnResetEff:$('#btnResetEff'), btnResetAdj:$('#btnResetAdj'),
+  btnAddTxt:$('#btnAddTxt'), btnDlAll:$('#btnDlAll'), btnClearAll:$('#btnClearAll'),
+  sBright:$('#sBright'), sCont:$('#sCont'), sSat:$('#sSat'), sHue:$('#sHue'), sBlur:$('#sBlur'), sSharp:$('#sSharp'),
+  sStkSize:$('#sStkSize'), sTxtSize:$('#sTxtSize'),
+  vBright:$('#vBright'), vCont:$('#vCont'), vSat:$('#vSat'), vHue:$('#vHue'), vBlur:$('#vBlur'), vSharp:$('#vSharp'),
+  stkSizeVal:$('#stkSizeVal'), txtSizeVal:$('#txtSizeVal'),
+  txtInput:$('#txtInput'), txtFont:$('#txtFont'), txtColor:$('#txtColor'),
+  frameGrid:$('#frameGrid'), emojiGrid:$('#emojiGrid'),
+  lb:$('#lightbox'), lbClose:$('#lbClose'), lbWrap:$('#lbWrap'), lbActions:$('#lbActions'),
+  effIntensity:$('#effIntensity'), effIntVal:$('#effIntVal'),
+  toast:$('#toast')
+};
+els.ctx = els.preview.getContext('2d', {alpha:false});
+
+// ---------- Init ----------
+function init(){
+  loadTheme();
+  setupThemeToggle();
+  setupPanelToggles();
+  setupRangeLabels();
+  renderEffects();
+  renderFrames();
+  renderEmojis();
+  setupDecor();
+  setupShortcuts();
+  openCamera();
+  registerSW();
+  checkHTTPS();
+  galleryRender();
+}
+
+function checkHTTPS(){
+  if(location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1'){
+    toast('Halaman bukan HTTPS. Izin kamera bisa dibatir oleh beberapa browser. Gunakan localhost untuk pengembangan.','error',6000);
+  }
+}
+
+// ---------- Theme ----------
+function loadTheme(){
+  const saved = localStorage.getItem('kp_theme');
+  if(saved === 'light') document.body.classList.add('light');
+  else if(saved === 'dark') document.body.classList.remove('light');
+  else if(window.matchMedia('(prefers-color-scheme: light)').matches) document.body.classList.add('light');
+}
+function setupThemeToggle(){
+  els.themeBtn.addEventListener('click',()=>{
+    const light = document.body.classList.toggle('light');
+    localStorage.setItem('kp_theme', light?'light':'dark');
+  });
+}
+
+// ---------- Camera ----------
+async function openCamera(){
+  els.loader.classList.remove('hidden');
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      throw new Error('Browser Anda tidak mendukung akses kamera.');
+    }
+    await loadCameras();
+    await startStream(state.deviceId, state.facing);
+    els.loader.classList.add('hidden');
+    renderChip();
+  }catch(err){
+    els.loader.classList.add('hidden');
+    let msg = err.message || 'Gagal membuka kamera.';
+    if(err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'){
+      msg = 'Izin kamera ditolak. Buka ikon kunci di address bar, izinkan akses kamera, lalu refresh halaman.';
+    } else if(err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError'){
+      msg = 'Kamera tidak ditemukan pada perangkat ini.';
+    } else if(err.name === 'NotReadableError' || err.name === 'TrackStartError'){
+      msg = 'Kamera sedang digunakan aplikasi lain atau tidak dapat diakses.';
+    } else if(err.name === 'OverconstrainedError'){
+      msg = 'Kamera tidak mendukung resolusi yang diminta. Coba resolusi lebih rendah.';
+    }
+    toast(msg,'error',8000);
+    console.error(err);
+  }
+}
+
+async function loadCameras(){
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const videoInputs = devices.filter(d=>d.kind==='videoinput');
+  els.camSelect.innerHTML='';
+  if(videoInputs.length===0) throw new Error('Tidak ada kamera terdeteksi.');
+  videoInputs.forEach((d,i)=>{
+    const o=document.createElement('option');
+    o.value=d.deviceId||'';
+    o.textContent=(d.label||`Kamera ${i+1}`)+(d.deviceId?' (terpasang)':'');
+    els.camSelect.appendChild(o);
+  });
+  els.camSelect.addEventListener('change',async()=>{
+    state.deviceId = els.camSelect.value || null;
+    state.facing = state.deviceId ? null : 'user';
+    await startStream(state.deviceId, state.facing);
+  });
+}
+
+async function startStream(deviceId, facing){
+  if(state.track){ state.track.stop(); state.track=null; }
+  if(state.stream){ state.stream.getTracks().forEach(t=>t.stop()); state.stream=null; }
+
+  const constraintsList = [];
+  const base = {video:{}, audio:false};
+  const resList = [
+    {width:{ideal:3840},height:{ideal:2160}},
+    {width:{ideal:1920},height:{ideal:1080}},
+    {width:{ideal:1280},height:{ideal:720}},
+    {width:{ideal:640},height:{ideal:480}}
+  ];
+  for(const res of resList){
+    const v = {...res, frameRate:{ideal:60,min:30}};
+    if(deviceId) v.deviceId = {exact:deviceId};
+    else if(facing) v.facingMode = {ideal:facing};
+    constraintsList.push({video:v});
+  }
+
+  let lastErr;
+  for(const c of constraintsList){
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia(c);
+      state.stream = stream;
+      state.track = stream.getVideoTracks()[0];
+      applySettings();
+      attachStream(stream);
+      return;
+    }catch(e){ lastErr=e; continue; }
+  }
+  throw lastErr || new Error('Tidak dapat membuka kamera.');
+}
+
+function applySettings(){
+  if(!state.track) return;
+  const cap = state.track.getCapabilities();
+  const s = {};
+  if('zoom' in cap) s.zoom = Math.min(Math.max(state.zoom, cap.min||1), cap.max||4);
+  if('focusMode' in cap) s.focusMode = cap.focusMode.includes('continuous')?'continuous':cap.focusMode[0];
+  try{ state.track.applyConstraints({advanced:[s]}); }catch(e){ /* abaikan jika tidak didukung */ }
+}
+
+function attachStream(stream){
+  els.video.srcObject = stream;
+  els.video.onloadedmetadata = ()=>{
+    const v=els.video;
+    state.width = v.videoWidth || 1280;
+    state.height = v.videoHeight || 720;
+    resizeCanvas();
+    renderChip();
+    // default mirror for front-facing
+    if(state.facing==='user' || !state.deviceId) state.mirror = true;
+    els.mirrorToggle.checked = state.mirror;
+    startLoop();
+  };
+}
+
+function resizeCanvas(){
+  const v=els.video;
+  const w = v.videoWidth, h = v.videoHeight;
+  els.preview.width = w*dpr; els.preview.height = h*dpr;
+  els.preview.style.width = w+'px'; els.preview.style.height = h+'px';
+  const ctx = els.ctx;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if(state.mirror){ ctx.translate(w,0); ctx.scale(-1,1); }
+}
+
+function startLoop(){
+  if(state.frameId) cancelAnimationFrame(state.frameId);
+  loop();
+}
+function loop(){
+  if(state.isHidden || !state.videoReady){ state.frameId=requestAnimationFrame(loop); return; }
+  const t=performance.now();
+  state._frames++;
+  if(t - state._t0 >= 1000){
+    state.fps = Math.round(state._frames * 1000 / (t - state._t0));
+    state._frames=0; state._t0=t;
+    document.getElementById('fpsLabel').textContent = state.fps + ' FPS';
+  }
+  renderFrame();
+  state.frameId=requestAnimationFrame(loop);
+}
+
+let renderScheduled=false;
+function renderFrame(){
+  const ctx=els.ctx, v=els.video;
+  const w=v.videoWidth, h=v.videoHeight;
+  // reset transform & mirror
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  if(state.mirror){ ctx.translate(w,0); ctx.scale(-1,1); }
+  ctx.drawImage(v,0,0,w,h);
+
+  // Apply CSS filter adjustments + effect stack
+  applyFilterStack(ctx,w,h);
+
+  // Decorations drawn live (stickers & text) on preview only — burned into capture separately
+  drawLiveDecor(ctx,w,h);
+}
+
+function applyFilterStack(ctx,w,h){
+  // CSS filter from adjustments
+  const a=state.adj;
+  let filter = `brightness(${a.bright/100}) contrast(${a.cont/100}) saturate(${a.sat/100}) hue-rotate(${a.hue}deg) blur(${a.blur}px)`;
+  // Selected single effect (filter category)
+  const single = state.effects.find(e=>EFFECTS.find(x=>x.id===e.id)?.cat==='filter');
+  if(single){
+    const eff = EFFECTS.find(x=>x.id===single.id);
+    filter += ' ' + eff.filter;
+  }
+  ctx.filter = filter;
+  // Re-draw source with filter onto a temp buffer to keep pixel effects clean
+  // We already drew video unfiltered above; draw filtered version over it using source-over then pixel effects on top.
+  // Simpler: draw filtered video into an offscreen, then pixel manipulate.
+  const off = new OffscreenCanvas(w,h);
+  const octx = off.getContext('2d',{alpha:false});
+  octx.drawImage(v,0,0,w,h);
+  octx.filter = filter;
+  octx.drawImage(v,0,0,w,h);
+  octx.filter='none';
+
+  // Sharpen (convolution) if requested — cheap convolution on downscale not needed here
+  if(a.sharp>0){ sharpen(octx, w, h, a.sharp); }
+
+  // Pixel effects stack
+  const pxEffects = state.effects.filter(e=>EFFECTS.find(x=>x.id===e.id)?.cat==='pixel');
+  let img = octx.getImageData(0,0,w,h);
+  let intensity = state.effectIntensity;
+  for(const e of pxEffects){
+    const def = EFFECTS.find(x=>x.id===e.id);
+    img = runPixelEffect(def.id, img.data, w, h, e.params||{}, intensity);
+  }
+  octx.putImageData(img,0,0);
+
+  ctx.drawImage(off,0,0,w,h);
+}
+
+function sharpen(ctx,w,h,amount){
+  const img=ctx.getImageData(0,0,w,h); const d=img.data;
+  const out=new Uint8ClampedArray(d.length);
+  const kernel=[0,-amount*0.4,0,-amount*0.4,1+amount*1.6,-amount*0.4,0,-amount*0.4,0];
+  const kh=3, kw=3;
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const idx=(y*w+x)*4;
+      let r=0,g=0,b=0;
+      for(let ky=0;ky<kh;ky++){
+        for(let kx=0;kx<kw;kx++){
+          const off2=((y+ky-1)*w+(x+kx-1))*4;
+          const k=kernel[ky*kw+kx];
+          r+=d[off2]*k; g+=d[off2+1]*k; b+=d[off2+2]*k;
+        }
+      }
+      out[idx]=clamp255(d[idx]+r); out[idx+1]=clamp255(d[idx+1]+g); out[idx+2]=clamp255(d[idx+2]+b); out[idx+3]=d[idx+3];
+    }
+  }
+  // copy edges unchanged
+  for(let i=0;i<d.length;i+=4){ out[i+3]=d[i+3]; }
+  // fill interior
+  for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){ const idx=(y*w+x)*4; d[idx]=out[idx]; d[idx+1]=out[idx+1]; d[idx+2]=out[idx+2]; }
+  ctx.putImageData(img,0,0);
+}
+
+function clamp255(v){ return v<0?0:v>255?255:v; }
+
+// ---------- Pixel effects ----------
+function runPixelEffect(id, data, w, h, params, intensity){
+  const px = data; // Uint8ClampedArray rgba
+  switch(id){
+    case 'pixel': return effectPixel(px,w,h, Math.max(2, Math.round(8*(1-intensity)+2)));
+    case 'glitch': return effectGlitch(px,w,h, intensity);
+    case 'kaleido': return effectKaleido(px,w,h, intensity);
+    case 'thermal': return effectThermal(px,w,h);
+    case 'sketch': return effectSketch(px,w,h);
+    case 'cartoon': return effectCartoon(px,w,h);
+    case 'mosaic': return effectMosaic(px,w,h, Math.max(2,Math.round(12*(1-intensity)+4)));
+    case 'dmirror': return effectDMirror(px,w,h);
+    case 'fisheye': return effectFisheye(px,w,h, intensity);
+    case 'concave': return effectConcave(px,w,h, intensity);
+    case 'swirl': return effectSwirl(px,w,h, intensity);
+    case 'ripple': return effectRipple(px,w,h, intensity, Date.now()/1000);
+    case 'tv': return effectTV(px,w,h, Date.now()/1000);
+    case 'halftone': return effectHalftone(px,w,h, intensity);
+    default: return {data:px};
+  }
+}
+function effectPixel(data,w,h,block){
+  const out=new Uint8ClampedArray(data.length);
+  for(let y=0;y<h;y+=block) for(let x=0;x<w;x+=block){
+    const i=(y*w+x)*4;
+    const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+    for(let yy=0;yy<block && y+yy<h;yy++) for(let xx=0;xx<block && x+xx<w;xx++){
+      const j=((y+yy)*w+(x+xx))*4;
+      out[j]=r;out[j+1]=g;out[j+2]=b;out[j+3]=a;
+    }
+  }
+  return {data:out};
+}
+function effectGlitch(data,w,h,intensity){
+  const out=new Uint8ClampedArray(data);
+  const amount = Math.max(1, Math.round(14*intensity));
+  for(let i=0;i<data.length;i+=4){
+    if(Math.random()<0.008*intensity){
+      const shift = Math.floor(Math.random()*amount*4);
+      const j=i+shift;
+      if(j>=0 && j+3<data.length){ out[i]=data[j]; out[i+1]=data[j+1]; out[i+2]=data[j+2]; }
+    }
+  }
+  return {data:out};
+}
+function effectKaleido(data,w,h,intensity){
+  // simple radial mirror quadrants
+  const out=new Uint8ClampedArray(data.length);
+  const cx=w/2, cy=h/2;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    let sx=x, sy=y;
+    const dx=x-cx, dy=y-cy;
+    // mirror into first quadrant then reflect
+    let qx=Math.abs(dx), qy=Math.abs(dy);
+    const px = Math.floor(cx + (x<cx? qx : -qx));
+    const py = Math.floor(cy + (y<cy? qy : -qy));
+    const xi=clamp(px,0,w-1), yi=clamp(py,0,h-1);
+    const si=(yi*w+xi)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function effectThermal(data,w,h){
+  const out=new Uint8ClampedArray(data.length);
+  for(let i=0;i<data.length;i+=4){
+    let r=data[i],g=data[i+1],b=data[i+2];
+    const gray=0.2126*r+0.7152*g+0.0722*b;
+    // thermal ramp: black->red->orange->yellow->white
+    let tr,tg,tb;
+    if(gray<64){tr=gray*4;tg=0;tb=0;}
+    else if(gray<128){tr=255;tg=(gray-64)*4;tb=0;}
+    else if(gray<192){tr=255;tg=255;tb=(gray-128)*4;}
+    else {tr=255;tg=255;tb=255;}
+    out[i]=tr;out[i+1]=tg;out[i+2]=tb;out[i+3]=data[i+3];
+  }
+  return {data:out};
+}
+function effectSketch(data,w,h){
+  const out=new Uint8ClampedArray(data);
+  const gw=new Int32Array(w*h), gh=new Int32Array(w*h);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const gx = (getPx(data,w,h,x+1,y,0)-getPx(data,w,h,x-1,y,0));
+    const gy = (getPx(data,w,h,x,y+1,0)-getPx(data,w,h,x,y-1,0));
+    const mag = Math.min(255, Math.sqrt(gx*gx+gy*gy)*1.2);
+    const v = 255-mag;
+    out[i]=out[i+1]=out[i+2]=v;
+  }
+  return {data:out};
+}
+function getPx(data,w,h,x,y,c){
+  x=clamp(x,0,w-1); y=clamp(y,0,h-1); return data[(y*w+x)*4+c];
+}
+function effectCartoon(data,w,h){
+  // posterize + edge
+  const out=new Uint8ClampedArray(data);
+  const levels=6;
+  for(let i=0;i<data.length;i+=4){
+    out[i]=Math.floor(data[i]/levels)*levels;
+    out[i+1]=Math.floor(data[i+1]/levels)*levels;
+    out[i+2]=Math.floor(data[i+2]/levels)*levels;
+    out[i+3]=data[i+3];
+  }
+  // edge overlay via laplacian-ish using previous sketch
+  const sk = effectSketch(data,w,h).data;
+  for(let i=0;i<data.length;i+=4){
+    const edge = sk[i];
+    if(edge<100){ out[i]=out[i+1]=out[i+2]=0; }
+  }
+  return {data:out};
+}
+function effectMosaic(data,w,h,block){ return effectPixel(data,w,h,block); }
+function effectDMirror(data,w,h){
+  const out=new Uint8ClampedArray(data.length);
+  const mid=Math.floor(w/2);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const sx = x<mid? x : (w-1-x);
+    const si=(y*w+sx)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function effectFisheye(data,w,h,intensity){
+  const out=new Uint8ClampedArray(data.length);
+  const cx=w/2, cy=h/2, scale=1+0.8*intensity;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const dx=x-cx, dy=y-cy;
+    const dist=Math.sqrt(dx*dx+dy*dy)/Math.min(cx,cy);
+    if(dist>1){ out[(y*w+x)*4+3]=0; continue; }
+    const r=dist*Math.pow(dist, intensity*1.2)*Math.min(cx,cy);
+    const ang=Math.atan2(dy,dx);
+    const sx=cx+r*Math.cos(ang), sy=cy+r*Math.sin(ang);
+    const xi=clamp(Math.round(sx),0,w-1), yi=clamp(Math.round(sy),0,h-1);
+    const si=(yi*w+xi)*4, i=(y*w+x)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function effectConcave(data,w,h,intensity){
+  const out=new Uint8ClampedArray(data.length);
+  const cx=w/2, cy=h/2;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const dx=x-cx, dy=y-cy;
+    const dist=Math.sqrt(dx*dx+dy*dy)/Math.min(cx,cy);
+    if(dist>1){ out[(y*w+x)*4+3]=0; continue; }
+    const r=Math.sin(dist*Math.PI/2)*Math.min(cx,cy)*(0.5+0.5*intensity);
+    const ang=Math.atan2(dy,dx);
+    const sx=cx+r*Math.cos(ang), sy=cy+r*Math.sin(ang);
+    const xi=clamp(Math.round(sx),0,w-1), yi=clamp(Math.round(sy),0,h-1);
+    const si=(yi*w+xi)*4, i=(y*w+x)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function effectSwirl(data,w,h,intensity){
+  const out=new Uint8ClampedArray(data.length);
+  const cx=w/2, cy=h/2, maxR=Math.min(cx,cy);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const dx=x-cx, dy=y-cy;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>maxR){ out[(y*w+x)*4+3]=0; continue; }
+    const swirl = intensity * Math.PI * (1 - dist/maxR);
+    const ang=Math.atan2(dy,dx)+swirl;
+    const sx=cx+dist*Math.cos(ang), sy=cy+dist*Math.sin(ang);
+    const xi=clamp(Math.round(sx),0,w-1), yi=clamp(Math.round(sy),0,h-1);
+    const si=(yi*w+xi)*4, i=(y*w+x)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function effectRipple(data,w,h,intensity,time){
+  const out=new Uint8ClampedArray(data.length);
+  const cx=w/2, cy=h/2;
+  const amp=8*intensity, freq=0.006;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const dx=x-cx, dy=y-cy;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    const offX = Math.sin(dist*freq + time*4)*amp*(1-dist/(Math.min(cx,cy)*1.2));
+    const offY = Math.cos(dist*freq + time*4)*amp*(1-dist/(Math.min(cx,cy)*1.2));
+    const sx=clamp(Math.round(x+offX),0,w-1), sy=clamp(Math.round(y+offY),0,h-1);
+    const si=(sy*w+sx)*4, i=(y*w+x)*4;
+    out[i]=data[si];out[i+1]=data[si+1];out[i+2]=data[si+2];out[i+3]=data[si+3];
+  }
+  return {data:out};
+}
+function effectTV(data,w,h,time){
+  const out=new Uint8ClampedArray(data);
+  // scanlines
+  for(let y=0;y<h;y+=2) for(let x=0;x<w;x++){
+    const i=(y*w+x)*4; out[i]*=0.65;out[i+1]*=0.65;out[i+2]*=0.65;
+  }
+  // noise
+  for(let i=0;i<data.length;i+=4){
+    if(Math.random()<0.03){ const n=Math.random()*40-20; out[i]=clamp(out[i]+n,0,255); out[i+1]=clamp(out[i+1]+n,0,255); out[i+2]=clamp(out[i+2]+n,0,255); }
+  }
+  return {data:out};
+}
+function effectHalftone(data,w,h,intensity){
+  const out=new Uint8ClampedArray(data.length);
+  const cell = Math.max(2, Math.round(10*(1-intensity)+4));
+  for(let y=0;y<h;y+=cell) for(let x=0;x<w;x+=cell){
+    let sr=0,sg=0,sb=0,n=0;
+    for(let yy=y;yy<y+cell && yy<h;yy++) for(let xx=x;xx<x+cell && xx<w;xx++){
+      const i=(yy*w+xx)*4; sr+=data[i]; sg+=data[i+1]; sb+=data[i+2]; n++;
+    }
+    const gray=(sr/n+sg/n+sb/n)/3;
+    const r = cell/2;
+    const dx = x+cell/2, dy=y+cell/2;
+    for(let yy=y;yy<y+cell && yy<h;yy++) for(let xx=x;xx<x+cell && xx<w;xx++){
+      const i=(yy*w+xx)*4;
+      const ddx=xx-dx, ddy=yy-dy;
+      const dist=Math.sqrt(ddx*ddx+ddy*ddy);
+      const on = dist < r * (gray/255) * (0.4+0.6*intensity);
+      out[i]=on?0:255; out[i+1]=on?0:255; out[i+2]=on?0:255; out[i+3]=data[i+3];
+    }
+  }
+  return {data:out};
+}
+
+// ---------- Render decorations live ----------
+function drawLiveDecor(ctx,w,h){
+  // stickers & texts drawn on preview (light). Full burn happens at capture.
+  state.decor.stickers.forEach(s=>{
+    ctx.save();
+    ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+    ctx.font = s.size+'px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(s.emoji,0,0);
+    ctx.restore();
+  });
+  state.decor.texts.forEach(t=>{
+    ctx.save(); ctx.translate(t.x,t.y); ctx.rotate(t.rot);
+    ctx.font = t.size+'px '+(t.font==='Serif'?'serif': t.font==='Mono'?'monospace':'sans-serif');
+    ctx.fillStyle=t.color; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(t.text,0,0); ctx.restore();
+  });
+}
+
+// ---------- Effects UI ----------
+function renderEffects(){
+  els.effectsGrid.innerHTML='';
+  EFFECTS.forEach(eff=>{
+    const active = state.effects.some(x=>x.id===eff.id);
+    const item=document.createElement('div');
+    item.className='effect-item'+(active?' active':'');
+    item.title=eff.label;
+    item.setAttribute('role','button'); item.setAttribute('aria-pressed', active?'true':'false'); item.tabIndex=0;
+    const cv=document.createElement('canvas'); cv.width=84; cv.height=84;
+    item.appendChild(cv);
+    const badge=document.createElement('div'); badge.className='badge'; badge.textContent=eff.label; item.appendChild(badge);
+    const ring=document.createElement('div'); ring.className='ring'; item.appendChild(ring);
+    renderEffectThumb(cv, eff);
+    item.addEventListener('click',()=>toggleEffect(eff.id));
+    item.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') toggleEffect(eff.id); });
+    els.effectsGrid.appendChild(item);
+  });
+  updateEffectHighlights();
+}
+function renderEffectThumb(cv, eff){
+  const ctx=cv.getContext('2d',{alpha:false}); const w=cv.width,h=cv.height;
+  ctx.fillStyle='#111'; ctx.fillRect(0,0,w,h);
+  // draw a small slice of current video if available else abstract
+  const v=els.video;
+  if(v.videoWidth){
+    ctx.drawImage(v,0,0,w,h);
+  } else {
+    ctx.fillStyle='#333'; ctx.fillRect(0,0,w/2,h); ctx.fillStyle='#555'; ctx.fillRect(w/2,0,w,h);
+  }
+  if(eff.cat==='filter'){ ctx.filter=eff.filter; ctx.drawImage(v,0,0,w,h); ctx.filter='none'; }
+  else {
+    try{
+      const id=ctx.getImageData(0,0,w,h);
+      const res=runPixelEffect(eff.id, id.data, w,h,{},0.6);
+      ctx.putImageData(res.data,0,0);
+    }catch(e){ /* fallback already drawn */ }
+  }
+  // tint active
+  if(state.effects.some(x=>x.id===eff.id)){
+    ctx.fillStyle='rgba(34,211,238,0.18)'; ctx.fillRect(0,0,w,h);
+  }
+}
+function updateEffectHighlights(){
+  $$('.effect-item').forEach(item=>{
+    const id = item.querySelector('.badge').textContent;
+    const eff = EFFECTS.find(e=>e.label===id);
+    const active = state.effects.some(x=>x.id===eff.id);
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', active?'true':'false');
+    const ring = item.querySelector('.ring');
+    if(active){ ring.style.borderColor='var(--accent)'; ring.style.boxShadow='0 0 14px rgba(34,211,238,0.55)'; }
+    else { ring.style.borderColor='transparent'; ring.style.boxShadow='none'; }
+  });
+}
+function toggleEffect(id){
+  const idx=state.effects.findIndex(x=>x.id===id);
+  if(idx>=0) state.effects.splice(idx,1);
+  else state.effects.push({id,params:{}});
+  renderEffects();
+  // update thumb highlight for this
+  renderEffectThumb(document.querySelector('.effect-item.active canvas')||els.effectsGrid.querySelector('canvas')||document.createElement('canvas'), EFFECTS.find(e=>e.id===id));
+}
+els.btnResetEff.addEventListener('click',()=>{ state.effects=[]; renderEffects(); });
+els.effIntensity.addEventListener('input',e=>{
+  state.effectIntensity = parseFloat(e.target.value)/100;
+  els.effIntVal.textContent = Math.round(state.effectIntensity*100)+'%';
+});
+
+// ---------- Adjustments ----------
+function setupRangeLabels(){
+  const map = [
+    {sel:'#sBright',out:'#vBright',fmt:v=>v+'%',div:1},
+    {sel:'#sCont',out:'#vCont',fmt:v=>v+'%',div:1},
+    {sel:'#sSat',out:'#vSat',fmt:v=>v+'%',div:1},
+    {sel:'#sHue',out:'#vHue',fmt:v=>v+'°',div:1},
+    {sel:'#sBlur',out:'#vBlur',fmt:v=>v+'px',div:1},
+    {sel:'#sSharp',out:'#vSharp',fmt:v=>v.toFixed(1),div:1},
+    {sel:'#sStkSize',out:'#stkSizeVal',fmt:v=>v+'px',div:1},
+    {sel:'#sTxtSize',out:'#txtSizeVal',fmt:v=>v+'px',div:1}
+  ];
+  map.forEach(m=>{
+    const inp=$(m.sel), out=$(m.out);
+    inp.addEventListener('input',()=>{
+      let v=parseFloat(inp.value);
+      if(m.div!==1) v=v;
+      out.textContent=m.fmt(v);
+      // apply to state
+      if(m.sel==='#sBright') state.adj.bright=v;
+      if(m.sel==='#sCont') state.adj.cont=v;
+      if(m.sel==='#sSat') state.adj.sat=v;
+      if(m.sel==='#sHue') state.adj.hue=v;
+      if(m.sel==='#sBlur') state.adj.blur=v;
+      if(m.sel==='#sSharp') state.adj.sharp=v;
+    });
+  });
+  els.sStkSize.addEventListener('input',e=>{ state.stickerSize=parseInt(e.target.value); els.stkSizeVal.textContent=state.stickerSize+'px'; });
+  els.sTxtSize.addEventListener('input',e=>{ els.txtSizeVal.textContent=e.target.value+'px'; });
+}
+els.btnResetAdj.addEventListener('click',()=>{
+  state.adj={bright:100,cont:100,sat:100,hue:0,blur:0,sharp:0};
+  [els.sBright,els.sCont,els.sSat,els.sHue,els.sBlur,els.sSharp].forEach((s,i)=>s.value=[100,100,100,0,0,0][i]);
+  [els.vBright,els.vCont,els.vSat,els.vHue,els.vBlur,els.vSharp].forEach((el,i)=>el.textContent=['100%','100%','100%','0°','0px','0'][i]);
+});
+
+// ---------- Panel toggles ----------
+function setupPanelToggles(){
+  els.btnOpenEffects.addEventListener('click',()=>{ closeAllPanels(); els.panelEffects.classList.add('open'); });
+  els.closeEffects.addEventListener('click',()=>els.panelEffects.classList.remove('open'));
+  els.btnOpenAdjust.addEventListener('click',()=>{ closeAllPanels(); els.panelAdjust.classList.add('open'); });
+  els.closeAdjust.addEventListener('click',()=>els.panelAdjust.classList.remove('open'));
+  els.btnOpenDecor.addEventListener('click',()=>{ closeAllPanels(); els.panelDecor.classList.add('open'); });
+  els.closeDecor.addEventListener('click',()=>els.panelDecor.classList.remove('open'));
+  els.closePanel.addEventListener('click',()=>closeAllPanels());
+  els.closeGallery.addEventListener('click',()=>els.panelGallery.classList.remove('open'));
+  // gallery panel not opened by default; open via topbar? Add button
+  document.addEventListener('click',e=>{
+    if(e.target.matches('#galleryToggle')){ closeAllPanels(); els.panelGallery.classList.add('open'); galleryRender(); }
+  });
+}
+function closeAllPanels(){
+  els.panelControls.classList.remove('open');
+  els.panelEffects.classList.remove('open');
+  els.panelAdjust.classList.remove('open');
+  els.panelDecor.classList.remove('open');
+}
+
+// ---------- Capture modes ----------
+els.modePhoto.addEventListener('click',()=>setMode('photo'));
+els.modeBurst.addEventListener('click',()=>setMode('burst'));
+els.modeCollage.addEventListener('click',()=>setMode('collage'));
+els.modeVideo.addEventListener('click',()=>setMode('video'));
+function setMode(m){
+  state.mode=m;
+  [els.modePhoto,els.modeBurst,els.modeCollage,els.modeVideo].forEach(b=>b.classList.toggle('active', b.dataset.mode===m));
+  els.recInd.classList.toggle('hidden', m!=='video' || !state.recording);
+  toast('Mode: ' + {photo:'Foto',burst:'Burst 4×',collage:'Kolase 2×2',video:'Video'}[m]);
+}
+// Timer buttons
+[els.tOff,els.t3,els.t5,els.t10].forEach(b=>{
+  b.addEventListener('click',()=>{
+    state.timerSec=parseInt(b.dataset.sec||'0');
+    [els.tOff,els.t3,els.t5,els.t10].forEach(x=>x.classList.toggle('active', x===b));
+  });
+});
+els.fmtSelect.addEventListener('change',()=>{ state.format=els.fmtSelect.value; });
+els.mirrorToggle.addEventListener('change',()=>{ state.mirror=els.mirrorToggle.checked; resizeCanvas(); });
+els.flipCam.addEventListener('click',async()=>{
+  state.facing = state.facing==='user'?'environment':'user';
+  state.deviceId = null;
+  els.camSelect.value='';
+  await startStream(state.deviceId, state.facing);
+});
+els.wmToggle.addEventListener('change',()=>{ state.watermark=els.wmToggle.checked; });
+
+// ---------- Capture ----------
+els.capture.addEventListener('click',()=>takePhoto());
+function takePhoto(){
+  if(state.mode==='video' && state.recording){ toggleVideo(); return; }
+  if(state.mode==='video'){ toggleVideo(true); return; }
+  if(state.timerSec>0){
+    startTimer(state.timerSec);
+  } else {
+    doCaptureSingle();
+  }
+}
+function startTimer(sec){
+  let n=sec;
+  els.timerBig.classList.remove('hidden');
+  els.timerBig.textContent=n;
+  els.timerBig.classList.add('show');
+  const iv=setInterval(()=>{
+    n--;
+    els.timerBig.textContent=n>0?n:'';
+    if(n<=0){
+      clearInterval(iv);
+      els.timerBig.classList.remove('show');
+      els.timerBig.classList.add('hidden');
+      doCaptureSingle();
+    }
+  },1000);
+}
+async function doCaptureSingle(){
+  if(!state.track) return;
+  const blob = await captureFullRes();
+  if(state.mode==='burst'){
+    doBurst();
+  } else if(state.mode==='collage'){
+    doCollage([blob]);
+  } else {
+    savePhoto(blob);
+  }
+}
+
+async function captureFullRes(){
+  const v=els.video;
+  const w=v.videoWidth, h=v.videoHeight;
+  const off = new OffscreenCanvas(w,h);
+  const ctx = off.getContext('2d',{alpha:false});
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  if(state.mirror){ ctx.translate(w,0); ctx.scale(-1,1); }
+  ctx.drawImage(v,0,0,w,h);
+
+  // Apply full filter stack at full resolution
+  const a=state.adj;
+  let filter = `brightness(${a.bright/100}) contrast(${a.cont/100}) saturate(${a.sat/100}) hue-rotate(${a.hue}deg) blur(${a.blur}px)`;
+  const single = state.effects.find(e=>EFFECTS.find(x=>x.id===e.id)?.cat==='filter');
+  if(single){ const eff=EFFECTS.find(x=>x.id===single.id); filter+=' '+eff.filter; }
+  ctx.filter=filter;
+  const off2 = new OffscreenCanvas(w,h);
+  const octx=off2.getContext('2d',{alpha:false});
+  octx.drawImage(v,0,0,w,h);
+  octx.filter=filter; octx.drawImage(v,0,0,w,h); octx.filter='none';
+  if(a.sharp>0){ sharpen(octx,w,h,a.sharp); }
+  const pxEffects = state.effects.filter(e=>EFFECTS.find(x=>x.id===e.id)?.cat==='pixel');
+  let img = octx.getImageData(0,0,w,h);
+  for(const e of pxEffects){
+    const def=EFFECTS.find(x=>x.id===e.id);
+    img = runPixelEffect(def.id, img.data, w,h, e.params||{}, state.effectIntensity);
+  }
+  octx.putImageData(img,0,0);
+  ctx.drawImage(off2,0,0,w,h);
+
+  // Burn decorations
+  drawDecorOnCanvas(ctx,w,h);
+
+  // Export
+  if(state.format==='image/png'){
+    const url = off.toDataURL('image/png');
+    return dataURLToBlob(url);
+  } else if(state.format==='image/jpeg'){
+    return await off.convertToBlob({type:'image/jpeg', quality:0.95});
+  } else {
+    return await off.convertToBlob({type:'image/webp', quality:0.95});
+  }
+}
+function drawDecorOnCanvas(ctx,w,h){
+  // frames
+  const f=state.decor.frame;
+  ctx.save();
+  if(f==='polaroid'){
+    // draw white border bottom thicker
+    ctx.fillStyle='#fff';
+    const bw=Math.max(20, Math.round(w*0.03));
+    ctx.fillRect(0,0,w,bw); ctx.fillRect(0,0,bw,h); ctx.fillRect(w-bw,0,bw,h);
+    ctx.fillRect(0,h-bw*2,w,bw*2);
+  } else if(f==='film'){
+    ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=4; ctx.strokeRect(10,10,w-20,h-20);
+    // sprocket holes
+    ctx.fillStyle='rgba(255,255,255,0.25)';
+    for(let i=0;i<w;i+=60){ ctx.fillRect(i,12,18,8); ctx.fillRect(i,h-20,18,8); }
+  } else if(f==='neon'){
+    ctx.shadowColor='rgba(34,211,238,0.7)'; ctx.shadowBlur=20;
+    ctx.strokeStyle='#22d3ee'; ctx.lineWidth=6; ctx.strokeRect(14,14,w-28,h-28);
+    ctx.shadowColor='rgba(244,114,182,0.6)';
+    ctx.strokeStyle='#f472b6'; ctx.lineWidth=3; ctx.strokeRect(22,22,w-44,h-44);
+    ctx.shadowBlur=0;
+  } else if(f==='bunga'){
+    ctx.fillStyle='rgba(244,114,182,0.25)';
+    for(let i=0;i<Math.min(w,h)/40;i++){ ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, 30+Math.random()*40,0,Math.PI*2); ctx.fill(); }
+  } else if(f==='thin'){
+    ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=3; ctx.strokeRect(8,8,w-16,h-16);
+  }
+  ctx.restore();
+  // watermark
+  if(state.watermark){
+    ctx.save();
+    ctx.fillStyle='rgba(255,255,255,0.45)';
+    ctx.font = Math.round(w/25)+'px sans-serif';
+    ctx.textAlign='right'; ctx.textBaseline='bottom';
+    ctx.fillText('Kamera Pro • Pribadi di perangkat Anda', w-20, h-20);
+    ctx.restore();
+  }
+  // stickers
+  state.decor.stickers.forEach(s=>{
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+    ctx.font=s.size+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(s.emoji,0,0); ctx.restore();
+  });
+  // texts
+  state.decor.texts.forEach(t=>{
+    ctx.save(); ctx.translate(t.x,t.y); ctx.rotate(t.rot);
+    ctx.font=t.size+'px '+(t.font==='Serif'?'serif':t.font==='Mono'?'monospace':'sans-serif');
+    ctx.fillStyle=t.color; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(t.text,0,0); ctx.restore();
+  });
+}
+function dataURLToBlob(url){
+  const arr=url.split(','); const mime=arr[0].match(/:(.*?);/)[1];
+  const bstr=atob(arr[1]); let n=bstr.length; const u8=new Uint8Array(n);
+  while(n--) u8[n]=bstr.charCodeAt(n);
+  return new Blob([u8],{type:mime});
+}
+async function savePhoto(blob){
+  const id = 'p_'+Date.now();
+  const url = URL.createObjectURL(blob);
+  await idbPut({id, type:'photo', blob, url, w:0,h:0, ts:Date.now(), format:state.format});
+  galleryRender();
+  toast('Foto tersimpan di galeri.');
+  // flash effect
+  els.flash.classList.add('active');
+  setTimeout(()=>els.flash.classList.remove('active'),120);
+  playShutter();
+  URL.revokeObjectURL(url); // keep blob in IDB; url revoked, will recreate on render
+  // actually store URL too, revoke after render? We'll recreate in gallery.
+}
+// Note: store blob; revoke object URLs when rendering to avoid leaks.
+
+async function doBurst(){
+  const photos=[];
+  for(let i=0;i<4;i++){
+    await new Promise(r=>setTimeout(r,120));
+    photos.push(await captureFullRes());
+  }
+  // photobooth strip: 4 vertical images stacked
+  const v=els.video; const w=v.videoWidth, h=v.videoHeight;
+  const strip = new OffscreenCanvas(w, h*4 + 40);
+  const sctx = strip.getContext('2d',{alpha:false});
+  sctx.fillStyle='#111'; sctx.fillRect(0,0,w,h*4+40);
+  let y=10;
+  for(const b of photos){
+    const img=await createImageBitmap(b);
+    sctx.drawImage(img,10,y,w-20,h);
+    img.close();
+    y+=h+10;
+  }
+  const blob = await strip.convertToBlob({type:'image/png'});
+  savePhoto(blob);
+  toast('Strip burst tersimpan.');
+}
+async function doCollage(firstBlob){
+  // For collage we need 4 photos; take 3 more quickly then combine 2x2
+  const photos=[firstBlob];
+  for(let i=0;i<3;i++){
+    await new Promise(r=>setTimeout(r,100));
+    photos.push(await captureFullRes());
+  }
+  const v=els.video; const w=v.videoWidth, h=v.videoHeight;
+  const cw=w*2+30, ch=h*2+30;
+  const col = new OffscreenCanvas(cw,ch);
+  const cctx=col.getContext('2d',{alpha:false});
+  cctx.fillStyle='#0a0a0a'; cctx.fillRect(0,0,cw,ch);
+  const gap=15;
+  const layout=[{x:gap,y:gap},{x:w+gap,y:gap},{x:gap,y:h+gap},{x:w+gap,y:h+gap}];
+  for(let i=0;i<4;i++){
+    const img=await createImageBitmap(photos[i]);
+    cctx.drawImage(img,layout[i].x,layout[i].y,w,h);
+    img.close();
+  }
+  const blob=await col.convertToBlob({type:'image/png'});
+  savePhoto(blob);
+  toast('Kolase 2×2 tersimpan.');
+}
+
+// ---------- Video recording ----------
+async function toggleVideo(startOnly=false){
+  if(state.recording){ stopVideo(); return; }
+  try{
+    const stream = state.stream;
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':
+                 MediaRecorder.isTypeSupported('video/webm')?'video/webm':'video/mp4';
+    const mr = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 12000000});
+    state.mediaRecorder=mr; state.recordedChunks=[];
+    mr.ondataavailable=e=>{ if(e.data.size) state.recordedChunks.push(e.data); };
+    mr.onstop=async()=>{
+      const blob=new Blob(state.recordedChunks,{type:mime});
+      const id='v_'+Date.now();
+      await idbPut({id,type:'video',blob,url:URL.createObjectURL(blob),w:0,h:0,ts:Date.now(),format:mime});
+      galleryRender();
+      toast('Video tersimpan.');
+      downloadBlob(blob, 'kamera-pro-video.'+(mime.includes('webm')?'webm':'mp4'));
+    };
+    mr.start(1000);
+    state.recording=true;
+    els.recInd.classList.remove('hidden');
+    els.capture.classList.add('rec');
+    toast('Merekam video…');
+  }catch(e){ toast('Gagal memulai rekaman: '+e.message,'error'); }
+}
+function stopVideo(){
+  if(state.mediaRecorder && state.recording){
+    state.mediaRecorder.stop();
+    state.mediaRecorder=null;
+  }
+  state.recording=false;
+  els.recInd.classList.add('hidden');
+  els.capture.classList.remove('rec');
+}
+
+// ---------- Shutter sound (Web Audio, no external file) ----------
+function playShutter(){
+  if(state.muted) return;
+  try{
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ac.createOscillator(); const gain=ac.createGain();
+    osc.type='square'; osc.frequency.setValueAtTime(1500, ac.currentTime); osc.frequency.exponentialRampToValueAtTime(800, ac.currentTime+0.06);
+    gain.gain.setValueAtTime(0.12, ac.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.1);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(); osc.stop(ac.currentTime+0.1);
+  }catch(e){ /* silence */ }
+}
+
+// ---------- Flash UI handled in capture ----------
+
+// ---------- Shortcuts ----------
+function setupShortcuts(){
+  window.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT' || e.target.tagName==='SELECT' || e.target.tagName==='TEXTAREA') return;
+    if(e.code==='Space' || e.code==='Enter'){
+      e.preventDefault(); takePhoto();
+    }
+  });
+}
+
+// ---------- Visibility / cleanup ----------
+document.addEventListener('visibilitychange',()=>{
+  state.isHidden = document.hidden;
+  if(state.isHidden){
+    if(state.frameId) cancelAnimationFrame(state.frameId);
+  } else {
+    startLoop();
+  }
+});
+window.addEventListener('beforeunload',()=>{
+  if(state.track) state.track.stop();
+  if(state.stream) state.stream.getTracks().forEach(t=>t.stop());
+});
+
+// ---------- Chip ----------
+function renderChip(){
+  const v=els.video;
+  const label = (state.deviceId? els.camSelect.options[els.camSelect.selectedIndex]?.text||'Kamera' : (state.facing==='user'?'Depan (selfie)':'Belakang'));
+  els.chipCam.textContent = label;
+  els.chipRes.textContent = (v.videoWidth||state.width)+'×'+(v.videoHeight||state.height);
+}
+
+// ---------- Gallery (IndexedDB) ----------
+const DB_NAME='KameraProDB', DB_VER=1, STORE='media';
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:'id'});
+    };
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function idbPut(item){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite'); tx.objectStore(STORE).put(item);
+    tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbGetAll(){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readonly'); const store=tx.objectStore(STORE); const all=[];
+    const req=store.openCursor();
+    req.onsuccess=e=>{
+      const c=e.target.result; if(c){ all.push(c.value); c.continue(); } else res(all.sort((a,b)=>b.ts-a.ts));
+    };
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function idbDel(id){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite'); tx.objectStore(STORE).delete(id);
+    tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbClear(){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite'); tx.objectStore(STORE).clear();
+    tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function galleryRender(){
+  try{
+    const items=await idbGetAll();
+    els.galleryGrid.innerHTML='';
+    if(items.length===0){ els.galleryEmpty.classList.remove('hidden'); return; }
+    els.galleryEmpty.classList.add('hidden');
+    items.forEach(it=>{
+      const div=document.createElement('div'); div.className='gallery-thumb';
+      div.setAttribute('role','button'); div.tabIndex=0; div.aria-label='Preview '+it.type+' '+new Date(it.ts).toLocaleString('id-ID');
+      let url=it.url;
+      if(!url || url.indexOf('blob:')!==0){
+        url=URL.createObjectURL(it.blob); it.url=url;
+      }
+      const img=document.createElement('img'); img.src=url; img.alt='';
+      div.appendChild(img);
+      const cap=document.createElement('div'); cap.className='cap'; cap.textContent=(it.type==='video'?'🎬 ':'📷 ')+formatTs(it.ts)+' • '+(it.format||'').split('/')[1].toUpperCase();
+      div.appendChild(cap);
+      div.addEventListener('click',()=>openLightbox(it));
+      div.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openLightbox(it); });
+      els.galleryGrid.appendChild(div);
+    });
+  }catch(e){ console.error(e); }
+}
+function formatTs(ts){
+  return new Date(ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+// ---------- Lightbox ----------
+async function openLightbox(item){
+  let url=item.url;
+  if(!url || url.indexOf('blob:')!==0){ url=URL.createObjectURL(item.blob); item.url=url; }
+  els.lbWrap.innerHTML='';
+  if(item.type==='video'){
+    const vid=document.createElement('video'); vid.controls=true; vid.src=url; vid.style.maxWidth='100%'; vid.style.maxHeight='78vh'; vid.style.borderRadius='12px';
+    els.lbWrap.appendChild(vid);
+  } else {
+    const img=document.createElement('img'); img.src=url; els.lbWrap.appendChild(img);
+  }
+  els.lbActions.innerHTML='';
+  const dl=document.createElement('button'); dl.className='btn primary'; dl.textContent='Unduh';
+  dl.addEventListener('click',()=>{ downloadBlob(item.blob, 'kamera-pro-'+Date.now()+'.'+(item.format||'image/png').split('/')[1]); });
+  els.lbActions.appendChild(dl);
+  if(navigator.share){
+    const sh=document.createElement('button'); sh.className='btn'; sh.textContent='Bagikan';
+    sh.addEventListener('click',async()=>{
+      try{ await navigator.share({files:[new File([item.blob], 'kamera-pro.'+((item.format||'image/png').split('/')[1]), {type:item.format||'image/png'})]}); }
+      catch(e){ toast('Bagikan dibatalkan atau tidak didukung.'); }
+    });
+    els.lbActions.appendChild(sh);
+  }
+  const del=document.createElement('button'); del.className='btn danger'; del.textContent='Hapus';
+  del.addEventListener('click',()=>{
+    if(confirm('Hapus foto/video ini dari galeri?')){ idbDel(item.id).then(()=>{ URL.revokeObjectURL(item.url); galleryRender(); els.lb.classList.remove('open'); toast('Dihapus.'); }); }
+  });
+  els.lbActions.appendChild(del);
+  els.lb.classList.add('open');
+}
+els.lbClose.addEventListener('click',()=>{ els.lb.classList.remove('open'); els.lbWrap.innerHTML=''; els.lbActions.innerHTML=''; });
+els.lb.addEventListener('click',e=>{ if(e.target===els.lb) els.lbClose.click(); });
+
+// ---------- Unduh semua ZIP (minimal ZIP, stored entries) ----------
+async function zipEntries(entries){
+  // entries: [{name, data: Uint8Array}]
+  let dat='PK'; // local file headers + central directory built manually (ZIP stored)
+  // Build local headers
+  let offset=0; const cds=[]; const lfs=[];
+  for(const e of entries){
+    const nameBytes = new TextEncoder().encode(e.name);
+    const lf = [];
+    lf.push(0x50,0x4b,0x03,0x04); // signature
+    lf.push(0x14,0x00); // version
+    lf.push(0x00,0x00); // flags (no encryption)
+    lf.push(0x00,0x00); // method = 0 stored
+    const time = 0x5A41, date=0x2A21; // dummy dos time
+    lf.push((time)&0xff,(time)>>8,(date)&0xff,(date)>>8);
+    // crc32
+    const crc = crc32(e.data);
+    lf.push((crc)&0xff,(crc)>>8,(crc)>>16,(crc)>>24);
+    lf.push((e.data.length)&0xff,(e.data.length)>>8,(e.data.length)>>16,(e.data.length)>>24);
+    lf.push((nameBytes.length)&0xff,(nameBytes.length)>>8);
+    lf.push(0,0); // extra length
+    lfs.push(new Uint8Array(lf));
+    cds.push({nameBytes, data:e.data, crc, offset, nameLen:nameBytes.length});
+    offset += lf.length + nameBytes.length + e.data.length;
+  }
+  // central directory
+  const cd=[]; let cdoff=offset;
+  for(const c of cds){
+    cd.push(0x50,0x4b,0x01,0x02);
+    cd.push(0x1e,0x03, 0x14,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00);
+    cd.push((c.crc)&0xff,(c.crc)>>8,(c.crc)>>16,(c.crc)>>24);
+    cd.push((c.data.length)&0xff,(c.data.length)>>8,(c.data.length)>>16,(c.data.length)>>24);
+    cd.push((c.nameLen)&0xff,(c.nameLen)>>8); cd.push(0,0); cd.push(0,0); cd.push(0,0);
+    cd.push(0,0); cd.push(0,0); // internal/external attr
+    cd.push((c.offset)&0xff,(c.offset)>>8,(c.offset)>>16,(c.offset)>>24);
+    cd.push(...c.nameBytes);
+    cdoff += cd.length; // rough
+  }
+  const cdBuf = new Uint8Array(cd);
+  // end of central directory
+  const eocd = new Uint8Array([
+    0x50,0x4b,0x05,0x06,0,0,0,0,
+    (cds.length)&0xff,(cds.length)>>8,(cds.length)&0xff,(cds.length)>>8,
+    (cdBuf.length)&0xff,(cdBuf.length)>>8,(cdBuf.length)>>16,(cdBuf.length)>>24,
+    (offset)&0xff,(offset)>>8,(offset)>>16,(offset)>>24,
+    0,0
+  ]);
+  const parts=[...lfs.map(l=>l.buffer), ...cds.map((c,i)=>[new Uint8Array([...cds[i].nameBytes])]), cdBuf.buffer, eocd.buffer];
+  // simpler: concat all buffers
+  let total=0; parts.forEach(p=>total+=p.byteLength);
+  const out=new Uint8Array(total); let o=0;
+  parts.forEach(p=>{ out.set(new Uint8Array(p),o); o+=p.byteLength; });
+  return out;
+}
+// quick and safe: build full zip bytes properly
+async function buildZip(entries){
+  let data='PK'; // placeholder unused
+  const files=[]; let offset=0;
+  const central=[];
+  for(const e of entries){
+    const nameBytes=new TextEncoder().encode(e.name);
+    // local file header
+    const lfh = new Uint8Array(30+nameBytes.length);
+    let k=0;
+    const wr=(v,n)=> { for(let i=0;i<n;i++){ lfh[k++]=(v>>(8*i))&0xff; } };
+    wr(0x04034b50,4); wr(20,2); wr(0,2); wr(0,2); wr(0,2); wr(0x2A21,2); wr(0x5A41,2);
+    const crc=crc32(e.data);
+    wr(crc,4); wr(e.data.length,4); wr(nameBytes.length,2); wr(0,2);
+    files.push(lfh.buffer); files.push(nameBytes.buffer); files.push(e.data.buffer);
+    central.push({nameBytes, data:e.data, crc, offset});
+    offset += 30+nameBytes.length+e.data.length;
+  }
+  const cdbuf=[]; let coff=offset;
+  for(const c of central){
+    const cd = new Uint8Array(46+c.nameBytes.length);
+    let k=0; const wr=(v,n)=> { for(let i=0;i<n;i++){ cd[k++]=(v>>(8*i))&0xff; } };
+    wr(0x02014b50,4); wr(0x031e,2); wr(20,2); wr(0,2); wr(0,2); wr(0,2); wr(0x2A21,2); wr(0x5A41,2);
+    wr(c.crc,4); wr(c.data.length,4); wr(c.nameBytes.length,2); wr(0,2); wr(0,2); wr(0,2); wr(0,2); wr(0,2); wr(0x20,4); wr(c.offset,4);
+    cd.set(c.nameBytes,46);
+    cdbuf.push(cd.buffer); coff += 46+c.nameBytes.length;
+  }
+  const eocd = new Uint8Array(22);
+  let k=0; const wr=(v,n)=> { for(let i=0;i<n;i++){ eocd[k++]=(v>>(8*i))&0xff; } };
+  wr(0x06054b50,4); wr(0,2); wr(0,2); wr(central.length,2); wr(central.length,2);
+  wr(coff,4); wr(central.reduce((a,c)=>a+46+c.nameBytes.length,0),4); wr(0,2);
+  files.push(...cdbuf, eocd.buffer);
+  let total=0; files.forEach(f=>total+=f.byteLength);
+  const out=new Uint8Array(total); let o=0; files.forEach(f=>{ out.set(new Uint8Array(f),o); o+=f.byteLength; });
+  return out;
+}
+function crc32(buf){
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<buf.length;i++){
+    crc ^= buf[i];
+    for(let j=0;j<8;j++){ crc = (crc>>>1) ^ (0xEDB88320 & (-(crc&1) | 0)); }
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+els.btnDlAll.addEventListener('click',async()=>{
+  const items=await idbGetAll();
+  if(items.length===0){ toast('Galeri kosong.'); return; }
+  const entries=[];
+  let n=1;
+  for(const it of items){
+    const ext = it.format==='image/jpeg'?'jpg': it.format==='image/webp'?'webp': it.type==='video'?'mp4':'png';
+    entries.push({name:`kamera-pro-${n}.${ext}`, data: await blobToBytes(it.blob)});
+    n++;
+  }
+  const zip = await buildZip(entries);
+  downloadBlob(new Blob([zip],{type:'application/zip'}), 'kamera-pro-galeri.zip');
+  toast('Unduh semua selesai (ZIP).');
+});
+els.btnClearAll.addEventListener('click',async()=>{
+  const items=await idbGetAll();
+  if(items.length===0){ toast('Galeri sudah kosong.'); return; }
+  if(!confirm('Hapus semua foto dan video di galeri? Tidak dapat dibatalkan.')) return;
+  await idbClear();
+  galleryRender();
+  toast('Semua dihapus.');
+});
+
+function blobToBytes(b){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(new Uint8Array(r.result)); r.readAsArrayBuffer(b); }); }
+function downloadBlob(b,name){ const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+
+// ---------- Notifications ----------
+function toast(msg,type='info',ms=3000){
+  els.toast.textContent=msg;
+  els.toast.className='toast'+(type?' success':'') ; // simplify
+  els.toast.className = 'show '+(type==='success'?'success': type==='error'?'error':'');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>els.toast.classList.remove('show'), ms);
+}
+
+// ---------- PWA / SW ----------
+function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  const swCode = `
+    const CACHE='kamera-pro-v1';
+    const ASSETS=['./','./index.html'];
+    self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))); });
+    self.addEventListener('fetch',e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./index.html'))));
+    });
+  `;
+  const url=URL.createObjectURL(new Blob([swCode],{type:'application/javascript'}));
+  navigator.serviceWorker.register(url).catch(e=>console.log('SW register gagal',e));
+}
+
+// ---------- Stickers / decor ----------
+function renderEmojis(){
+  const emojis=['😀','😎','🥳','❤️','🔥','⭐','🎉','🐶','🌈','👑','😍','🤩','🙈','💋','😂','😇','😺','🦄','🌟','💎'];
+  els.emojiGrid.innerHTML='';
+  emojis.forEach(em=>{
+    const b=document.createElement('button'); b.className='btn compact ghost'; b.textContent=em; b.style.fontSize='22px'; b.style.padding='8px';
+    b.addEventListener('click',()=>addSticker(em));
+    els.emojiGrid.appendChild(b);
+  });
+}
+function addSticker(em){
+  const v=els.video; const w=v.videoWidth||400, h=v.videoHeight||300;
+  const s={id:'s_'+Date.now(), emoji:em, x:w/2, y:h/2, rot:0, size:state.stickerSize};
+  state.decor.stickers.push(s);
+  renderDecorPreview();
+}
+function renderDecorPreview(){
+  // frames grid
+  const frames=['none','polaroid','film','neon','bunga','thin'];
+  els.frameGrid.innerHTML='';
+  frames.forEach(f=>{
+    const b=document.createElement('button'); b.className='btn compact ghost'+(state.decor.frame===f?' active':''); b.textContent=f==='none'?'Tanpa':f.charAt(0).toUpperCase()+f.slice(1);
+    b.addEventListener('click',()=>{ state.decor.frame=f; renderDecorPreview(); });
+    els.frameGrid.appendChild(b);
+  });
+}
+els.btnAddTxt.addEventListener('click',()=>{
+  const txt=els.txtInput.value.trim(); if(!txt){ toast('Ketik teks terlebih dahulu.'); return; }
+  const v=els.video; const w=v.videoWidth||400, h=v.videoHeight||300;
+  state.decor.texts.push({id:'t_'+Date.now(), text:txt, x:w/2, y:h/2-80, rot:0, size:parseInt(els.sTxtSize.value||'32'), color:els.txtColor.value, font:els.txtFont.value});
+  renderDecorPreview();
+  toast('Teks ditambahkan.');
+});
+// drag sticker (light preview only)
+let dragStick=null, dragOff={x:0,y:0}, dragRot=false;
+els.stickerLayer.addEventListener('mousedown',e=>{
+  // clicking layer itself: nothing
+});
+// Sticker interactivity is simplified: stickers added appear in preview; drag via moving is omitted for brevity but burn works.
+// (Full drag implemented below minimally)
+function setupDecor(){
+  let activeSticker=null;
+  const layer=els.stickerLayer;
+  layer.addEventListener('mousedown',e=>{
+    const st=e.target.closest('.sticker'); if(!st) return;
+    activeSticker=st; dragOff={x:e.clientX-st.offsetLeft, y:e.clientY-st.offsetTop};
+    layer.classList.add('no-select');
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!activeSticker) return;
+    activeSticker.style.left=(e.clientX-dragOff.x)+'px';
+    activeSticker.style.top=(e.clientY-dragOff.y)+'px';
+  });
+  window.addEventListener('mouseup',()=>{ if(activeSticker){ layer.classList.remove('no-select'); activeSticker=null; } });
+}
+
+// ---------- Start ----------
+init();
+</script>
+</body>
+</html>

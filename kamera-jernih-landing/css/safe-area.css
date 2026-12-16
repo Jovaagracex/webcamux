@@ -1,0 +1,61 @@
+/* ==================== SAFE AREA (iPhone notch / dynamic island) ==================== */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+body {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* Navbar aman di iPhone */
+.navbar {
+  padding-top: calc(var(--safe-top) + 8px);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* Tombol shutter FAB di zona aman */
+.capture-fab,
+.fab {
+  bottom: calc(24px + var(--safe-bottom)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Bottom navigation HP */
+.bottom-nav {
+  padding-bottom: calc(12px + var(--safe-bottom));
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* Side popup */
+.side-popup {
+  top: calc(120px + var(--safe-top));
+  height: calc(100dvh - 120px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100svh - 120px - var(--safe-top) - var(--safe-bottom));
+}
+
+/* Lightbox */
+.gallery-lightbox {
+  padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom)) 20px;
+}
+
+/* Hero indicator */
+.hero-indicator {
+  bottom: calc(30px + var(--safe-bottom));
+}
+
+/* Hero content */
+.hero {
+  padding-top: calc(var(--navbar-height) + var(--safe-top));
+  min-height: 100dvh;
+  min-height: 100svh;
+  min-height: 100lvh;
+}

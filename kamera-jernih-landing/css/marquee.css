@@ -1,0 +1,49 @@
+/* ==================== MARQUEE EFEK ==================== */
+
+.marquee-wrapper {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 32px;
+  animation: marqueeMove 20s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track span {
+  flex-shrink: 0;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: clamp(16px, 3vw, 24px);
+  color: var(--text-main);
+  background: var(--surface-glass);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 10px 24px;
+  border-radius: 50px;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+}
+
+body.dark .marquee-track span {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.6);
+}
+
+@keyframes marqueeMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-track span {
+    opacity: 0.6;
+  }
+}

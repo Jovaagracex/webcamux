@@ -1,0 +1,88 @@
+/* ==================== POLAROID ====================
+   Foto bergaya polaroid untuk dekorasi hero dan galeri.
+   Dilengkapi efek tilt 3D dan parallax (dikendalikan JS).
+======================================================= */
+
+.polaroid-group {
+  position: absolute;
+  top: 50%;
+  width: 45%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.polaroid-group.polaroid-left {
+  left: 4%;
+  transform: translateY(-50%);
+}
+
+.polaroid-group.polaroid-right {
+  right: 4%;
+  transform: translateY(-50%);
+}
+
+.polaroid {
+  position: relative;
+  background: #fff;
+  padding: 18px 18px 46px 18px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-polaroid);
+  pointer-events: auto;
+  transition: transform var(--transition), filter var(--transition);
+  will-change: transform;
+}
+
+.polaroid:hover {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.2));
+  z-index: 10;
+}
+
+.polaroid-inner {
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.polaroid-img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+
+.polaroid-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.polaroid-single {
+  width: 170px;
+}
+
+.polaroid-strip {
+  width: 200px;
+}
+
+.polaroid-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  aspect-ratio: 1;
+}
+
+.strip-cell {
+  border-radius: 6px;
+}
+
+@media (max-width: 900px) {
+  .polaroid-group {
+    display: none;
+  }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "q": "Apakah foto yang saya ambil diunggah ke server?",
+    "a": "Tidak. Semua pemrosesan foto terjadi di perangkat Anda (client-side). Tidak ada data yang dikirim ke mana pun."
+  },
+  {
+    "q": "Browser apa yang didukung?",
+    "a": "Semua browser modern yang mendukung getUserMedia dan ES Modules: Chrome, Edge, Firefox, Safari, dan Opera."
+  },
+  {
+    "q": "Kenapa kamera tidak menyala?",
+    "a": "Pastikan Anda membuka lewat http://localhost atau HTTPS, dan telah memberikan izin kamera di browser."
+  },
+  {
+    "q": "Apakah Kamera Jernih gratis?",
+    "a": "Ya, sepenuhnya gratis. Tidak ada langganan atau biaya tersembunyi."
+  }
+]

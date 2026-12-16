@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "efek": "Efek",
+    "caraKerja": "Cara Kerja",
+    "galeri": "Galeri",
+    "faq": "FAQ"
+  },
+  "hero": {
+    "tagline": "Ambil foto langsung di browser. Tidak ada daftar, tidak ada unggahan.",
+    "cta": "Siap? Senyum!",
+    "note": "Gratis • Tanpa daftar • Foto tidak diunggah ke server",
+    "scroll": "Scroll untuk mengetahui lebih lanjut ↓"
+  },
+  "efek": {
+    "title": "Efek Populer"
+  },
+  "live": {
+    "title": "Coba Langsung",
+    "subtitle": "Kamera aktif hanya saat Anda mengizinkan. Tidak ada foto yang disimpan server.",
+    "infoTitle": "Tanpa Instalasi",
+    "infoDesc": "Buka di browser, izinkan kamera, dan coba efek instan. Semua pemrosesan terjadi di perangkat Anda.",
+    "start": "Nyalakan Kamera"
+  },
+  "features": {
+    "title": "Fitur Unggulan",
+    "subtitle": "Semua yang Anda butuhkan untuk foto selfie yang memukau."
+  },
+  "steps": {
+    "title": "Cara Kerja",
+    "subtitle": "Tiga langkah sederhana untuk foto sempurna."
+  },
+  "gallery": {
+    "title": "Galeri Contoh",
+    "subtitle": "Hasil foto dengan berbagai efek kamera."
+  },
+  "testimonials": {
+    "title": "Apa Kata Mereka",
+    "subtitle": "Testimoni dari pengguna kami (contoh)."
+  },
+  "faq": {
+    "title": "Pertanyaan Umum",
+    "subtitle": "Semua yang sering ditanya tentang Kamera Jernih."
+  },
+  "cta": {
+    "title": "Siap untuk selfie jernih?",
+    "sub": "Klik tombol di bawah dan mulai ambil foto dengan efek favorit Anda.",
+    "button": "Mulai Kamera Sekarang"
+  },
+  "footer": {
+    "tagline": "Foto jernih, langsung di perangkatmu.",
+    "terms": "Syarat Layanan",
+    "privacy": "Kebijakan Privasi",
+    "id": "ID",
+    "en": "EN",
+    "copy": "© 2026 Kamera Jernih. Hak cipta dilindungi."
+  }
+}

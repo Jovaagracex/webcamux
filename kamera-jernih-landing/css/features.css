@@ -1,0 +1,57 @@
+/* ==================== FITUR UNGGULAN ==================== */
+
+.features {
+  background: var(--bg-light-top);
+}
+
+.feature-card {
+  background: var(--surface-glass);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  backdrop-filter: blur(12px);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  cursor: default;
+}
+
+body.dark .feature-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-glass-dark);
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-red);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(255, 45, 85, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--brand-red);
+}
+
+body.dark .feature-icon {
+  background: rgba(255, 45, 85, 0.2);
+}
+
+.feature-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.feature-card h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}

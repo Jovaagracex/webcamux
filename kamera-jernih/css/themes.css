@@ -1,0 +1,39 @@
+/* ==================== TEMA GELAP / TERANG ==================== */
+
+body.light {
+  --bg: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --grad: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 40%, #cbd5e1 100%);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --border: rgba(15, 23, 42, 0.14);
+  --border-hover: rgba(15, 23, 42, 0.28);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-inverse: #ffffff;
+  --accent: #0ea5e9;
+  --accent-2: #db2777;
+  --accent-3: #4f46e5;
+  --success: #15803d;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+  --shadow-glow: none;
+}
+
+body.light .topbar {
+  background: rgba(255, 255, 255, 0.65);
+  border-bottom: 1px solid var(--border);
+}
+
+body.light .camera-glow {
+  box-shadow: none;
+}
+
+body.light select,
+body.light input[type="text"],
+body.light input[type="color"] {
+  background: #fff;
+  color: var(--text);
+  border-color: var(--border);
+}

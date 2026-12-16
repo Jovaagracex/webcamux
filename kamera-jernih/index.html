@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Kamera Jernih — Foto &amp; Video Browser</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/reset.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/camera.css">
+<link rel="stylesheet" href="/css/controls.css">
+<link rel="stylesheet" href="/css/gallery.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/themes.css">
+</head>
+<body>
+<div id="loader" class="loader">
+  <div class="ring"></div>
+  <div>Mengaktifkan kamera…</div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Kamera Jernih
+    </div>
+    <div class="chip" id="chipCam">Kamera: <b id="camLabel">—</b></div>
+    <div class="chip" id="chipRes">Resolusi: <b id="resLabel">—</b> | <b id="fpsLabel">—</b> FPS</div>
+    <div class="topbar-actions">
+      <button class="btn ghost compact" id="btnTheme" aria-label="Ganti tema gelap/terang" title="Ganti tema"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-9 9 9 9 0 009 9 9 9 0 009-9 6 6 0 00-9-9z"/></svg></button>
+      <button class="btn ghost compact" id="btnFullscreen" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg></button>
+      <button class="btn danger compact" id="btnStopCam" aria-label="Matikan kamera" title="Matikan kamera"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-9-9 9 9 0 009 9z"/><path d="M9 10h1.8M12 10h1.8"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="camera-wrap" id="cameraWrap">
+      <div class="camera-glow" id="cameraGlow"></div>
+      <video class="video" id="video" playsinline muted autoplay></video>
+      <canvas id="preview"></canvas>
+      <div class="overlay">
+        <div class="timer-big hidden" id="timerBig">3</div>
+      </div>
+      <div class="flash" id="flash"></div>
+      <div class="sticker-layer" id="stickerLayer"></div>
+      <div class="rec-indicator hidden" id="recInd"><div class="dot"></div>REC</div>
+    </div>
+
+    <button class="capture-fab" id="captureFab" aria-label="Ambil foto" title="Ambil foto">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M21 12a9 9 0 11-9-9 9 9 0 009 9z"/></svg>
+    </button>
+  </main>
+
+  <!-- Panel kiri: kontrol utama -->
+  <aside class="panel panel-left" id="panelControls">
+    <div class="panel-header">
+      <h3>Pengaturan</h3>
+      <button class="btn ghost compact" id="closePanel" aria-label="Tutup pengaturan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="section">
+        <div class="section-label">Kamera</div>
+        <select id="camSelect" aria-label="Pilih kamera"></select>
+        <div class="toggle" style="margin-top:10px;">
+          <input type="checkbox" id="mirrorToggle" checked>
+          <span class="track"></span><span class="knob"></span>
+          <span>Cermin (mirror)</span>
+        </div>
+        <button class="btn compact primary" id="btnFlipCam" style="width:100%;margin-top:8px;" aria-label="Balik kamera depan/belakang"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 0L8 12l12 8z"/></svg> Balik kamera</button>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Mode tangkap</div>
+        <div class="mode-chip">
+          <button class="mode-btn active" id="modePhoto" data-mode="photo" aria-label="Mode foto">Foto</button>
+          <button class="mode-btn" id="modeBurst" data-mode="burst" aria-label="Mode burst">Burst 4×</button>
+          <button class="mode-btn" id="modeCollage" data-mode="collage" aria-label="Mode kolase">Kolase 2×2</button>
+          <button class="mode-btn" id="modeVideo" data-mode="video" aria-label="Mode video">Video</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Timer</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn compact" id="tOff" data-sec="0" aria-label="Timer mati">Off</button>
+          <button class="btn compact" id="t3" data-sec="3" aria-label="Timer 3 detik">3s</button>
+          <button class="btn compact" id="t5" data-sec="5" aria-label="Timer 5 detik">5s</button>
+          <button class="btn compact" id="t10" data-sec="10" aria-label="Timer 10 detik">10s</button>
+        </div>
+        <div class="range-wrap" style="margin-top:10px;">
+          <div class="range-head"><span>Format foto</span><span class="val" id="fmtVal">PNG</span></div>
+          <select id="fmtSelect" aria-label="Format foto"><option value="image/png">PNG (kualitas penuh)</option><option value="image/jpeg">JPG (0.95)</option><option value="image/webp">WebP</option></select>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Efek &amp; penyesuaian</div>
+        <button class="btn ghost compact" id="btnOpenEffects" style="width:100%;text-align:left;" aria-label="Buka panel efek"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M12 1a11 11 0 100 22 11 11 0 000-22z"/><path d="M12 5v14M5 12h14"/></svg> Efek real-time</button>
+        <button class="btn ghost compact" id="btnOpenAdjust" style="width:100%;text-align:left;margin-top:8px;" aria-label="Buka panel penyesuaian"><svg viewBox="0 0 24 24"><path d="M12 2V20M4.93 4.93l14.14 14.14M20 12.93l-14.14-14.14"/></svg> Penyesuaian warna</button>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Hiasan</div>
+        <button class="btn ghost compact" id="btnOpenDecor" style="width:100%;text-align:left;" aria-label="Buka panel hiasan"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> Stiker, frame &amp; teks</button>
+        <div class="toggle" style="margin-top:10px;">
+          <input type="checkbox" id="wmToggle">
+          <span class="track"></span><span class="knob"></span>
+          <span>Watermark</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Panel kanan: galeri -->
+  <aside class="panel gallery-panel" id="panelGallery">
+    <div class="panel-header">
+      <h3>Galeri</h3>
+      <button class="btn ghost compact" id="closeGallery" aria-label="Tutup galeri"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button>
+    </div>
+    <div class="panel-body" id="galleryBody">
+      <div class="section" style="margin-bottom:10px;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn compact primary" id="btnDlAll" aria-label="Unduh semua (ZIP)">Unduh semua</button>
+          <button class="btn compact danger" id="btnClearAll" aria-label="Hapus semua">Hapus semua</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-empty hidden" id="galleryEmpty">Belum ada foto. Ambil foto pertama!</div>
+    </div>
+  </aside>
+
+  <!-- Panel efek (sheet) -->
+  <section class="panel" id="panelEffects" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Efek real-time</h3><button class="btn ghost compact" id="closeEffects" aria-label="Tutup efek"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Pilih efek (stackable)</div>
+        <div class="effects-grid" id="effectsGrid"></div>
+        <div class="range-wrap" style="margin-top:12px;">
+          <div class="range-head"><span>Intensitas efek</span><span class="val" id="effIntVal">100%</span></div>
+          <input type="range" id="effIntensity" min="0" max="100" value="100">
+        </div>
+        <button class="btn compact" id="btnResetEff" style="width:100%;margin-top:10px;">Reset semua efek</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel penyesuaian (sheet) -->
+  <section class="panel" id="panelAdjust" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(-50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Penyesuaian</h3><button class="btn ghost compact" id="closeAdjust" aria-label="Tutup penyesuaian"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Kontrol warna</div>
+        <div class="range-wrap"><div class="range-head"><span>Kecerahan</span><span class="val" id="vBright">100%</span></div><input type="range" id="sBright" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Kontras</span><span class="val" id="vCont">100%</span></div><input type="range" id="sCont" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Saturasi</span><span class="val" id="vSat">100%</span></div><input type="range" id="sSat" min="0" max="200" value="100"></div>
+        <div class="range-wrap"><div class="range-head"><span>Hue</span><span class="val" id="vHue">0°</span></div><input type="range" id="sHue" min="0" max="360" value="0"></div>
+        <div class="range-wrap"><div class="range-head"><span>Blur</span><span class="val" id="vBlur">0px</span></div><input type="range" id="sBlur" min="0" max="20" value="0"></div>
+        <div class="range-wrap"><div class="range-head"><span>Ketajaman</span><span class="val" id="vSharp">0</span></div><input type="range" id="sSharp" min="0" max="5" step="0.1" value="0"></div>
+      </div>
+      <button class="btn compact" id="btnResetAdj" style="width:100%;margin-top:10px;">Reset penyesuaian</button>
+    </div>
+  </section>
+
+  <!-- Panel hiasan (sheet) -->
+  <section class="panel" id="panelDecor" style="left:50%;right:50%;width:calc(100vw - 680px);top:64px;bottom:0;transform:translateX(50%);border:none;border-radius:var(--radius);">
+    <div class="panel-header"><h3>Hiasan</h3><button class="btn ghost compact" id="closeDecor" aria-label="Tutup hiasan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 12"/></svg></button></div>
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-label">Bingkai</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="frameGrid"></div>
+      </div>
+      <div class="section" style="margin-top:10px;">
+        <div class="section-label">Stiker emoji</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="emojiGrid"></div>
+        <div class="range-wrap" style="margin-top:8px;">
+          <div class="range-head"><span>Ukuran stiker</span><span class="val" id="stkSizeVal">48px</span></div>
+          <input type="range" id="sStkSize" min="24" max="140" value="48">
+        </div>
+      </div>
+      <div class="section" style="margin-top:10px;">
+        <div class="section-label">Teks tambahan</div>
+        <input type="text" id="txtInput" placeholder="Ketik teks…" aria-label="Teks tambahan">
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <select id="txtFont" style="flex:1;"><option>Sans</option><option>Serif</option><option>Mono</option><option>Display</option></select>
+          <input type="color" id="txtColor" value="#ffffff" style="width:36px;padding:0;height:36px;border:none;background:none;cursor:pointer;">
+        </div>
+        <div class="range-wrap" style="margin-top:6px;">
+          <div class="range-head"><span>Ukuran teks</span><span class="val" id="txtSizeVal">32px</span></div>
+          <input type="range" id="sTxtSize" min="16" max="120" value="32">
+        </div>
+        <button class="btn compact primary" id="btnAddTxt" style="width:100%;margin-top:8px;">Tambah teks ke preview</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" id="lbClose" aria-label="Tutup preview">&times;</button>
+    <div class="lb-wrap" id="lbWrap"></div>
+    <div class="lb-actions" id="lbActions"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script type="module">
+  import { initApp } from '/js/main.js';
+  initApp();
+</script>
+</body>
+</html>

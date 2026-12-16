@@ -1,0 +1,45 @@
+/* ==================== TEMA GELAP / TERANG ==================== */
+
+body.dark {
+  --bg-light-top: #0f172a;
+  --bg-light-bottom: #1e1b4b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --surface-glass: rgba(15, 23, 42, 0.5);
+  --shadow-polaroid: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+}
+
+body.dark .navbar {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+body.dark .navbar.scrolled {
+  background: var(--surface-glass-dark);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.4);
+}
+
+body.dark .btn-lang {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+
+body.dark .btn-lang:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+}
+
+body.dark .btn-theme {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark .btn-theme:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+  background: rgba(255, 45, 85, 0.15);
+}
+
+body.dark .marquee-section {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.04);
+}

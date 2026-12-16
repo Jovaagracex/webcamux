@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "efek": "Effects",
+    "caraKerja": "How It Works",
+    "galeri": "Gallery",
+    "faq": "FAQ"
+  },
+  "hero": {
+    "tagline": "Take photos directly in your browser. No signup, no uploads.",
+    "cta": "Ready? Smile!",
+    "note": "Free • No signup • Photos are not uploaded to server",
+    "scroll": "Scroll to learn more ↓"
+  },
+  "efek": {
+    "title": "Popular Effects"
+  },
+  "live": {
+    "title": "Try Live",
+    "subtitle": "Camera activates only when you allow it. No photos stored on server.",
+    "infoTitle": "No Installation",
+    "infoDesc": "Open in browser, allow camera, and try effects instantly. All processing happens on your device.",
+    "start": "Start Camera"
+  },
+  "features": {
+    "title": "Featured",
+    "subtitle": "Everything you need for stunning selfies."
+  },
+  "steps": {
+    "title": "How It Works",
+    "subtitle": "Three simple steps for perfect photos."
+  },
+  "gallery": {
+    "title": "Example Gallery",
+    "subtitle": "Photo results with various camera effects."
+  },
+  "testimonials": {
+    "title": "What They Say",
+    "subtitle": "Testimonials from our users (examples)."
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you often ask about Kamera Jernih."
+  },
+  "cta": {
+    "title": "Ready for crystal clear selfies?",
+    "sub": "Click the button below and start taking photos with your favorite effects.",
+    "button": "Start Camera Now"
+  },
+  "footer": {
+    "tagline": "Crystal clear photos, directly on your device.",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "id": "ID",
+    "en": "EN",
+    "copy": "© 2026 Kamera Jernih. All rights reserved."
+  }
+}

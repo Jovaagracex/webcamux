@@ -1,0 +1,68 @@
+/* ==================== VARIABEL CSS ====================
+   Warna, ukuran, radius, bayangan, dan transisi.
+   Ubah di sini untuk menyesuaikan seluruh tema aplikasi.
+======================================================= */
+
+:root {
+  /* Warna dasar tema gelap */
+  --bg: #0f0c29;
+  --bg-secondary: #1a1633;
+  --grad: linear-gradient(135deg, #0f0c29 0%, #302b63 35%, #6366f1 65%, #a855f7 100%);
+  --grad-accent: linear-gradient(135deg, #22d3ee 0%, #f472b6 50%, #818cf8 100%);
+
+  /* Surface & border (glassmorphism) */
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.10);
+  --border: rgba(255, 255, 255, 0.16);
+  --border-hover: rgba(255, 255, 255, 0.32);
+
+  /* Teks */
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-inverse: #0f172a;
+
+  /* Aksen */
+  --accent: #22d3ee;
+  --accent-2: #f472b6;
+  --accent-3: #818cf8;
+  --success: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+
+  /* Ukuran & radius */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --fab-size: 82px;
+  --panel-width: 340px;
+  --topbar-height: 64px;
+
+  /* Bayangan & blur */
+  --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 30px rgba(34, 211, 238, 0.35);
+  --blur-panel: blur(18px);
+  --blur-glow: blur(24px);
+
+  /* Transisi */
+  --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.15s ease;
+}
+
+/* Tema terang (dik override oleh themes.css / JS) */
+body.light {
+  --bg: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --grad: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 40%, #cbd5e1 100%);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --border: rgba(15, 23, 42, 0.14);
+  --border-hover: rgba(15, 23, 42, 0.28);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-inverse: #ffffff;
+  --accent: #0ea5e9;
+  --accent-2: #db2777;
+  --accent-3: #4f46e5;
+  --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+  --shadow-glow: none;
+}

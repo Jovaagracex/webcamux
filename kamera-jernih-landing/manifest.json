@@ -1,0 +1,47 @@
+{
+  "name": "Kamera Jernih",
+  "short_name": "Kamera Jernih",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0c29",
+  "theme_color": "#ff2d55",
+  "description": "Ambil foto selfie dengan lebih dari 80 efek seru, langsung di browser. Gratis, tanpa daftar, foto tidak diunggah.",
+  "categories": ["photo", "video", "lifestyle"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIGZpbGw9IiMwZjBjMjkiLz48Y2lyY2xlIGN4PSI5NiIgY3k9Ijk2IiByPSI2MCIgc3Ryb2tlPSIjZmYyZDU1IiBzdHJva2Utd2lkdGg9IjgiLz48Y2lyY2xlIGN4PSI5NiIgY3k9Ijk2IiByPSI0MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkTTk2IDUwTDk2IDYwIE8gMTAyIDYwIEwxMDIgNTBaIiBzdHJva2U9IiNmZjJkNTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMwZjBjMjkiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHIPSIxNjAiIHN0cm9rZT0iI2ZmMmQ1NSIgc3Ryb2tlLXdpZHRoPSIyMCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTEwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9TTI1NiAxNDBMMjU2IDE2ME8gMjYyIDE2MEwyNjIgMTRaIiBzdHJva2U9IiNmZjJkNTUiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzc1IiBoZWlnaHQ9IjgxMiIgdmlld0JveD0iMCAwIDM3NSA4MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjM3NSIgaGVpZ2h0PSI4MTIiIGZpbGw9IiMwZjBjMjkiLz48L3N2Zz4=",
+      "sizes": "375x812",
+      "type": "image/svg+xml",
+      "label": "Landing page Kamera Jernih"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzc1IiBoZWlnaHQ9IjgxMiIgdmlld0JveD0iMCAwIDM3NSA4MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjM3NSIgaGVpZ2h0PSI4MTIiIGZpbGw9IiMzMDJiNjMiLz48L3N2Zz4=",
+      "sizes": "375x812",
+      "type": "image/svg+xml",
+      "label": "Aplikasi kamera Kamera Jernih"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ambil Foto",
+      "short_name": "Foto",
+      "url": "/?action=camera",
+      "icons": [{ "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IiMwZjBjMjkiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjQ4IiByPSIzMiIgc3Ryb2tlPSIjZmYyZDU1IiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=", "sizes": "96x96" }]
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff2d55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kamera Jernih">
+<title>Kamera Jernih — Selfie Super Jernih</title>
+<meta name="description" content="Ambil foto selfie dengan lebih dari 80 efek seru, langsung di browser. Gratis, tanpa daftar, foto tidak diunggah.">
+<meta property="og:title" content="Kamera Jernih — Selfie Super Jernih">
+<meta property="og:description" content="Ambil foto selfie dengan lebih dari 80 efek seru, langsung di browser.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/assets/logo/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/logo/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/reset.css">
+<link rel="stylesheet" href="/css/typography.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/hero.css">
+<link rel="stylesheet" href="/css/polaroid.css">
+<link rel="stylesheet" href="/css/marquee.css">
+<link rel="stylesheet" href="/css/live-preview.css">
+<link rel="stylesheet" href="/css/features.css">
+<link rel="stylesheet" href="/css/steps.css">
+<link rel="stylesheet" href="/css/gallery.css">
+<link rel="stylesheet" href="/css/testimonials.css">
+<link rel="stylesheet" href="/css/faq.css">
+<link rel="stylesheet" href="/css/cta.css">
+<link rel="stylesheet" href="/css/footer.css">
+<link rel="stylesheet" href="/css/popup.css">
+<link rel="stylesheet" href="/css/safe-area.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/themes.css">
+<link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body lang="id">
+<div class="custom-cursor" id="customCursor"></div>
+
+<!-- Tombol install PWA (muncul di Android/desktop) -->
+<button class="btn-install hidden" id="btnInstall" aria-label="Pasang aplikasi Kamera Jernih">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 22l-5-5M12 22l5-5"/><polyline points="22 12 18 12 15 21 9 21 6 12 2 12"/></svg>
+  <span>Pasang Aplikasi</span>
+</button>
+
+<!-- Petunjuk install iOS (hanya muncul di Safari iOS) -->
+<div class="ios-install-hint hidden" id="iosHint">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2H11l-4 4L22 16"/><rect x="3" y="12" width="18" height="12" rx="2" ry="2"/></svg>
+  <span>Tekan <strong>Share</strong> lalu pilih <strong>Tambahkan ke Layar Utama</strong></span>
+</div>
+
+<aside class="side-popup" id="sidePopup" role="dialog" aria-modal="true" aria-label="Pratinjau kamera">
+  <button class="popup-close" id="popupClose" aria-label="Tutup pratinjau">&times;</button>
+  <div class="popup-frame">
+    <video class="popup-video" id="popupVideo" playsinline muted autoplay></video>
+    <div class="popup-shutter" id="popupShutter"></div>
+  </div>
+  <p class="popup-hint" id="popupHint">Pratinjau kamera — coba efek secara langsung.</p>
+  <div class="popup-effects" id="popupEffects"></div>
+</aside>
+
+<header class="navbar" id="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-brand" aria-label="Beranda Kamera Jernih">
+      <svg class="brand-logo" viewBox="0 0 200 60" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff2d55" />
+            <stop offset="100%" stop-color="#7c3aed" />
+          </linearGradient>
+        </defs>
+        <text x="10" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="url(#brandGrad)" stroke="url(#brandGrad)" stroke-width="1.5" paint-order="stroke fill">KAMERA</text>
+        <text x="108" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-2" fill="#111827">JER</text>
+        <circle cx="160" cy="28" r="8" fill="#ff2d55" class="lens-icon">
+          <animate attributeName="r" values="8;6;8" dur="3s" repeatCount="indefinite" />
+        </circle>
+        <path d="M160 20 L160 36 M154 28 L166 28" stroke="#ff2d55" stroke-width="2" stroke-linecap="round" class="lens-cross">
+          <animateTransform attributeName="transform" type="rotate" values="0 160 28;360 160 28" dur="6s" repeatCount="indefinite" />
+        </path>
+        <text x="180" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-2" fill="#111827">HI</text>
+      </svg>
+      <span class="brand-text">Kamera Jernih</span>
+    </a>
+
+    <nav class="navbar-menu" id="navbarMenu">
+      <a href="#efek" class="nav-link" data-i18n="nav.efek">Efek</a>
+      <a href="#cara-kerja" class="nav-link" data-i18n="nav.caraKerja">Cara Kerja</a>
+      <a href="#galeri" class="nav-link" data-i18n="nav.galeri">Galeri</a>
+      <a href="#faq" class="nav-link" data-i18n="nav.faq">FAQ</a>
+    </nav>
+
+    <div class="navbar-controls">
+      <button class="btn-lang" id="btnLang" aria-label="Ganti bahasa">ID</button>
+      <button class="btn-theme" id="btnTheme" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="btn-menu" id="btnMenu" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+    <div class="hero-content">
+      <div class="hero-logo section-reveal">
+        <svg class="hero-wordmark" viewBox="0 0 400 120" aria-label="Kamera Jernih">
+          <defs>
+            <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff2d55" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <text x="20" y="80" font-family="'Outfit', sans-serif" font-weight="800" font-size="72" letter-spacing="-2" fill="url(#heroGrad)">KAMERA</text>
+          <text x="240" y="80" font-family="'Outfit', sans-serif" font-weight="800" font-size="72" letter-spacing="-4" fill="#111827">JER</text>
+          <circle cx="335" cy="56" r="18" fill="#ff2d55" class="hero-lens">
+            <animate attributeName="r" values="18;14;18" dur="4s" repeatCount="indefinite" />
+          </circle>
+          <path d="M335 40 L335 72 M317 56 L353 56" stroke="#ff2d55" stroke-width="5" stroke-linecap="round" class="hero-lens-cross">
+            <animateTransform attributeName="transform" type="rotate" values="0 335 56;360 335 56" dur="8s" repeatCount="indefinite" />
+          </path>
+          <text x="20" y="110" font-family="'Poppins', sans-serif" font-weight="400" font-size="24" fill="#6b7280" letter-spacing="0">Selfie super jernih dengan lebih dari 80 efek seru!</text>
+        </svg>
+      </div>
+
+      <p class="hero-tagline section-reveal" data-i18n="hero.tagline">Ambil foto langsung di browser. Tidak ada daftar, tidak ada unggahan.</p>
+
+      <a href="/app.html" class="btn-cta section-reveal" id="btnCta" aria-label="Mulai kamera">
+        <span data-i18n="hero.cta">Siap? Senyum!</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+
+      <p class="hero-note section-reveal" data-i18n="hero.note">Gratis • Tanpa daftar • Foto tidak diunggah ke server</p>
+    </div>
+
+    <div class="polaroid-group polaroid-left" aria-label="Contoh foto kiri">
+      <div class="polaroid polaroid-single" style="--rot: -6deg;">
+        <div class="polaroid-inner">
+          <div class="polaroid-img" style="background: linear-gradient(135deg,#ff2d55,#7c3aed);"></div>
+          <div class="polaroid-caption">Neon</div>
+        </div>
+      </div>
+      <div class="polaroid polaroid-strip" style="--rot: 4deg;">
+        <div class="polaroid-inner">
+          <div class="polaroid-strip-grid">
+            <div class="strip-cell" style="background:#7dd3fc;"></div>
+            <div class="strip-cell" style="background:#ff2d55;"></div>
+            <div class="strip-cell" style="background:#7c3aed;"></div>
+            <div class="strip-cell" style="background:#fff;"></div>
+          </div>
+          <div class="polaroid-caption">Strip 2×2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="polaroid-group polaroid-right" aria-label="Contoh foto kanan">
+      <div class="polaroid polaroid-single" style="--rot: 8deg;">
+        <div class="polaroid-inner">
+          <div class="polaroid-img" style="background: linear-gradient(135deg,#7dd3fc,#7c3aed);"></div>
+          <div class="polaroid-caption">Cyberpunk</div>
+        </div>
+      </div>
+      <div class="polaroid polaroid-strip" style="--rot: -5deg;">
+        <div class="polaroid-inner">
+          <div class="polaroid-strip-grid">
+            <div class="strip-cell" style="background:#ff2d55;"></div>
+            <div class="strip-cell" style="background:#fff;"></div>
+            <div class="strip-cell" style="background:#7c3aed;"></div>
+            <div class="strip-cell" style="background:#7dd3fc;"></div>
+          </div>
+          <div class="polaroid-caption">Strip 2×2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-indicator section-reveal" id="heroIndicator" data-i18n="hero.scroll">Scroll untuk mengetahui lebih lanjut ↓</div>
+  </section>
+
+  <!-- MARQUEE EFEK -->
+  <section class="marquee-section" id="efek">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="efek.title">Efek Populer</h2>
+      <div class="marquee-wrapper">
+        <div class="marquee-track" id="marqueeTrack"></div>
+        <div class="marquee-track" id="marqueeTrackClone"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRATINJAU LIVE -->
+  <section class="live-preview" id="live-preview">
+    <div class="container">
+      <div class="live-header">
+        <h2 class="section-title section-reveal" data-i18n="live.title">Coba Langsung</h2>
+        <p class="section-subtitle section-reveal" data-i18n="live.subtitle">Kamera aktif hanya saat Anda mengizinkan. Tidak ada foto yang disimpan server.</p>
+      </div>
+      <div class="live-card section-reveal">
+        <div class="live-camera-wrap">
+          <video class="live-video" id="liveVideo" playsinline muted autoplay></video>
+          <canvas class="live-canvas" id="liveCanvas"></canvas>
+          <div class="live-overlay">
+            <button class="live-btn-effect" id="liveEffectNormal" data-effect="normal" aria-label="Efek Normal">Normal</button>
+            <button class="live-btn-effect" id="liveEffectBw" data-effect="bw" aria-label="Efek Hitam Putih">Hitam Putih</button>
+            <button class="live-btn-effect" id="liveEffectSepia" data-effect="sepia" aria-label="Efek Sepia">Sepia</button>
+            <button class="live-btn-effect" id="liveEffectNeon" data-effect="neon" aria-label="Efek Neon">Neon</button>
+            <button class="live-btn-effect" id="liveEffectGlitch" data-effect="glitch" aria-label="Efek Glitch">Glitch</button>
+            <button class="live-btn-effect" id="liveEffectCyber" data-effect="cyberpunk" aria-label="Efek Cyberpunk">Cyberpunk</button>
+          </div>
+          <button class="live-btn-cam" id="liveBtnCam" aria-label="Nyalakan kamera pratinjau">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M21 12a9 9 0 11-9-9 9 9 0 009 9z"/></svg>
+            <span id="liveBtnCamText" data-i18n="live.start">Nyalakan Kamera</span>
+          </button>
+        </div>
+        <div class="live-info">
+          <h3 data-i18n="live.infoTitle">Tanpa Instalasi</h3>
+          <p data-i18n="live.infoDesc">Buka di browser, izinkan kamera, dan coba efek instan. Semua pemrosesan terjadi di perangkat Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR UNGGULAN -->
+  <section class="features" id="fitur">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="features.title">Fitur Unggulan</h2>
+      <p class="section-subtitle section-reveal" data-i18n="features.subtitle">Semua yang Anda butuhkan untuk foto selfie yang memukau.</p>
+      <div class="grid-features" id="featuresGrid">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA -->
+  <section class="steps" id="cara-kerja">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="steps.title">Cara Kerja</h2>
+      <p class="section-subtitle section-reveal" data-i18n="steps.subtitle">Tiga langkah sederhana untuk foto sempurna.</p>
+      <div class="steps-grid" id="stepsGrid">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI CONTOH -->
+  <section class="gallery" id="galeri">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="gallery.title">Galeri Contoh</h2>
+      <p class="section-subtitle section-reveal" data-i18n="gallery.subtitle">Hasil foto dengan berbagai efek kamera.</p>
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONI -->
+  <section class="testimonials" id="testimoni">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="testimonials.title">Apa Kata Mereka</h2>
+      <p class="section-subtitle section-reveal" data-i18n="testimonials.subtitle">Testimoni dari pengguna kami (contoh).</p>
+      <div class="testimonial-slider" id="testimonialSlider">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <h2 class="section-title section-reveal" data-i18n="faq.title">Pertanyaan Umum</h2>
+      <p class="section-subtitle section-reveal" data-i18n="faq.subtitle">Semua yang sering ditanya tentang Kamera Jernih.</p>
+      <div class="faq-accordion" id="faqAccordion">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA PENUTUP -->
+  <section class="cta-final" id="cta-final">
+    <div class="cta-wrap section-reveal">
+      <h2 class="cta-title" data-i18n="cta.title">Siap untuk selfie jernih?</h2>
+      <p class="cta-sub" data-i18n="cta.sub">Klik tombol di bawah dan mulai ambil foto dengan efek favorit Anda.</p>
+      <a href="/app.html" class="btn-cta-final" data-i18n="cta.button">Mulai Kamera Sekarang</a>
+    </div>
+  </section>
+</main>
+
+<!-- Navigasi bawah HP -->
+<nav class="bottom-nav hidden" id="bottomNav">
+  <a href="#efek" class="bottom-item" data-i18n="nav.efek">Efek</a>
+  <a href="#galeri" class="bottom-item" data-i18n="nav.galeri">Galeri</a>
+  <a href="#cara-kerja" class="bottom-item" data-i18n="nav.caraKerja">Cara Kerja</a>
+  <a href="/app.html" class="bottom-item bottom-item-active">Kamera</a>
+</nav>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-logo-small" viewBox="0 0 200 60" aria-hidden="true">
+        <text x="10" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="24" letter-spacing="-1" fill="#ff2d55" stroke="#ff2d55" stroke-width="1.5" paint-order="stroke fill">KAMERA</text>
+        <text x="100" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="24" letter-spacing="-2" fill="#111827">JERNIH</text>
+      </svg>
+      <p class="footer-tagline" data-i18n="footer.tagline">Foto jernih, langsung di perangkatmu.</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="/terms.html" data-i18n="footer.terms">Syarat Layanan</a>
+      <a href="/privacy.html" data-i18n="footer.privacy">Kebijakan Privasi</a>
+      <div class="footer-lang">
+        <button class="lang-btn active" id="footerLangId" data-i18n="footer.id" data-lang="id">ID</button>
+        <button class="lang-btn" id="footerLangEn" data-i18n="footer.en" data-lang="en">EN</button>
+      </div>
+    </nav>
+    <div class="footer-copy" data-i18n="footer.copy">© 2026 Kamera Jernih. Hak cipta dilindungi.</div>
+  </div>
+</footer>
+
+<script type="module">
+  import { initApp } from '/js/main.js';
+  initApp();
+
+  // Register Service Worker (PWA offline)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js').then((reg) => {
+      console.log('SW terdaftar:', reg.scope);
+    }).catch((err) => {
+      console.log('SW gagal terdaftar:', err);
+    });
+  }
+</script>
+</body>
+</html>

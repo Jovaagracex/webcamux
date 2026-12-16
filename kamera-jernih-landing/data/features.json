@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Resolusi Tinggi",
+    "desc": "Hasil foto hingga 4K, jernih di setiap detail.",
+    "icon": "camera"
+  },
+  {
+    "title": "80+ Efek",
+    "desc": "Dari Hitam Putih hingga Cyberpunk dan Glitch.",
+    "icon": "filter"
+  },
+  {
+    "title": "Timer & Burst",
+    "desc": "Hitung mundur dan ambil 4 foto beruntun.",
+    "icon": "timer"
+  },
+  {
+    "title": "Strip Photobooth",
+    "desc": "Gabungkan foto jadi strip 2×2 lucu.",
+    "icon": "layout"
+  },
+  {
+    "title": "Stiker & Bingkai",
+    "desc": "Tambah emoji, teks, dan bingkai polaroid.",
+    "icon": "image"
+  },
+  {
+    "title": "Privasi Penuh",
+    "desc": "Semua foto di perangkat Anda, tidak diunggah.",
+    "icon": "shield"
+  }
+]

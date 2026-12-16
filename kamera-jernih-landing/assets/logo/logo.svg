@@ -1,0 +1,15 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff2d55" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <!-- KAMERA: outline tipis warna merah-pink -->
+  <text x="10" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="url(#brandGrad)" stroke="url(#brandGrad)" stroke-width="1.5" paint-order="stroke fill">KAMERA</text>
+  <!-- JERNIH: tebal hitam, dengan ikon lensa menggantikan huruf N -->
+  <text x="108" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-2" fill="#111827">JER</text>
+  <circle cx="160" cy="28" r="8" fill="#ff2d55" />
+  <path d="M160 20 L160 36 M154 28 L166 28" stroke="#ff2d55" stroke-width="2" stroke-linecap="round" />
+  <text x="180" y="42" font-family="'Outfit', sans-serif" font-weight="800" font-size="30" letter-spacing="-2" fill="#111827">HI</text>
+</svg>

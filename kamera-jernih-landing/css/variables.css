@@ -1,0 +1,69 @@
+/* ==================== VARIABEL CSS ====================
+   Palet warna, ukuran, radius, bayangan, breakpoint,
+   satuan fluid, dan safe area untuk semua perangkat.
+======================================================= */
+
+:root {
+  /* Palet warna brand */
+  --brand-red: #ff2d55;
+  --brand-red-dark: #e61e4d;
+  --brand-purple: #7c3aed;
+  --brand-blue: #7dd3fc;
+  --brand-pink: #f472b6;
+
+  /* Latar belakang */
+  --bg-light-top: #ffffff;
+  --bg-light-bottom: #e0f2fe;
+  --bg-dark-top: #0f172a;
+  --bg-dark-bottom: #1e1b4b;
+
+  /* Teks */
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #ffffff;
+  --text-inverse: #f8fafc;
+
+  /* Surface */
+  --surface-glass: rgba(255, 255, 255, 0.65);
+  --surface-glass-dark: rgba(15, 23, 42, 0.45);
+
+  /* Bayangan */
+  --shadow-soft: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+  --shadow-polaroid: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 40px rgba(255, 45, 85, 0.35);
+
+  /* Ukuran & radius */
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --navbar-height: 72px;
+  --bottom-nav-height: 70px;
+  --fab-size: 76px;
+
+  /* Breakpoint (mobile-first) */
+  --bp-sm: 360px;
+  --bp-md: 480px;
+  --bp-lg: 768px;
+  --bp-xl: 1024px;
+  --bp-xxl: 1440px;
+  --bp-huge: 1920px;
+
+  /* Satuan viewport yang aman untuk mobile (dvh/svh/lvh) */
+  --dvh: 100dvh;
+  --svh: 100svh;
+  --lvh: 100lvh;
+
+  /* Transisi */
+  --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.15s ease;
+}
+
+/* Tema gelap di-override oleh themes.css / JS */
+body.dark {
+  --bg-light-top: #0f172a;
+  --bg-light-bottom: #1e1b4b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --surface-glass: rgba(15, 23, 42, 0.5);
+  --shadow-polaroid: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+}
